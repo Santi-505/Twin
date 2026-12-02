@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics tests · Wallraff 2004 digital twin</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+  body { font-family: var(--font-body); background: var(--paper); color: var(--ink); margin: 0; padding: 16px; }
+  h1 { font-family: var(--font-head); font-size: 24px; margin: 0 0 8px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1000px; background: var(--panel); font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
+  thead th { border-bottom: 2px solid var(--ink); }
+  .pass { color: var(--photon); font-weight: 700; }
+  .fail { color: var(--qubit); font-weight: 700; }
+  #summary { font-size: 18px; font-weight: 700; margin: 10px 0; }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Must-pass physics tests</h1>
+<p>Each row compares a computed value with the expected one (spec sections 7, 9 and 11). Constants come from <code>js/physics/constants.js</code> and are not tuned.</p>
+<div id="summary">Running…</div>
+<table>
+  <thead><tr><th>#</th><th>Test</th><th>Expected</th><th>Computed</th><th>Tolerance</th><th>Result</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script type="module">
+import { PAPER, g as G, DERIVED, radPerNs, SI } from '../js/physics/constants.js';
+import { cpbTransitions, fluxForEJ, sweetCurvature, dEa_dng, Ea, EJofFlux } from '../js/physics/cpb.js';
+import { t2, findPeaks, fwhm, dispersivePhase, nCrit, nThermal } from '../js/physics/jc.js';
+import { evolve } from '../js/physics/lindblad.js';
+import { W5_DEFAULT_DELTA } from '../js/physics/constants.js';
+
+const rows = document.getElementById('rows');
+const results = [];
+function check(name, expected, computed, tol, ok) {
+  results.push({ name, expected, computed, tol, ok });
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${results.length}</td><td>${name}</td><td>${expected}</td><td>${computed}</td><td>${tol}</td>` +
+    `<td class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</td>`;
+  rows.appendChild(tr);
+}
+const rel = (a, b) => Math.abs(a - b) / Math.abs(b);
+const f = (x, d = 4) => Number(x).toPrecision(d);
+
+const kappa = PAPER.kappa.value, gamma = PAPER.gamma.value, g = G.value;
+
+// 1. Resonant vacuum Rabi oscillation, no losses
+{
+  const gr = radPerNs(g);
+  const r = evolve({ Delta: 0, g: gr, kappa: 0, gamma1: 0, gammaPhi: 0 }, { start: 'qubit', tmax: 400, dt: 0.05, sampleDt: 0.05 });
+  // period: successive maxima of P_e (cos² period = π/g)
+  const peaks = [];
+  for (let i = 1; i < r.Pe.length - 1; i++) if (r.Pe[i] > r.Pe[i - 1] && r.Pe[i] >= r.Pe[i + 1]) {
+    const y0 = r.Pe[i - 1], y1 = r.Pe[i], y2 = r.Pe[i + 1];
+    const off = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2);
+    peaks.push(r.t[i] + off * (r.t[1] - r.t[0]));
+  }
+  const period = (peaks[peaks.length - 1] - peaks[0]) / (peaks.length - 1);
+  let maxDev = 0;
+  for (let i = 0; i < r.t.length; i++) maxDev = Math.max(maxDev, Math.abs(r.Pe[i] - Math.cos(gr * r.t[i]) ** 2));
+  check('Resonant vacuum Rabi oscillation: P_e follows cos²(gt), period π/g for g/2π = 5.8 MHz', '86.2 ns',
+    `${f(period, 5)} ns (max |P_e − cos²(gt)| = ${maxDev.toExponential(1)})`, '0.5 %', rel(period, 86.2) < 0.005 && maxDev < 1e-6);
+}
+
+// 2. Trace conservation over 2 µs with all losses on (paper preset with assumed split)
+{
+  const r = evolve({ Delta: radPerNs(1.3), g: radPerNs(g), kappa: radPerNs(kappa), gamma1: radPerNs(0.7), gammaPhi: radPerNs(0.35) },
+    { start: 'qubit', tmax: 2000, dt: 0.1, sampleDt: 1 });
+  check('Lindblad integrator conserves Tr ρ over 2 µs (every step)', '1', `max |Tr ρ − 1| = ${r.maxTraceErr.toExponential(2)}`, '1e-9', r.maxTraceErr < 1e-9);
+}
+
+// 3. Empty-cavity photon decay
+{
+  const kr = radPerNs(kappa);
+  const r = evolve({ Delta: 0, g: 0, kappa: kr, gamma1: 0, gammaPhi: 0 }, { start: 'photon', tmax: 600, dt: 0.1, sampleDt: 0.1 });
+  const tk = 1 / kr; const i = Math.round(tk / 0.1);
+  // linear interpolation at exactly 1/κ
+  const t0 = r.t[i], frac = (tk - t0) / 0.1;
+  const val = r.P1[i] + frac * (r.P1[i + 1] - r.P1[i]);
+  const exp = Math.exp(-1);
+  check('Empty-cavity photon decay ⟨n⟩(t) = n₀ e^(−κt), κ/2π = 0.8 MHz (value at t = 1/κ)', `e⁻¹ = ${f(exp)}`, `${f(val)} at t = ${f(tk)} ns`, '1 % at t = 1/κ', rel(val, exp) < 0.01);
+}
+
+// 4–6. W4 on resonance
+{
+  const xs = [], ys = [];
+  for (let x = -20; x <= 20; x += 0.002) { xs.push(x); ys.push(t2(x, 0, g, kappa, gamma)); }
+  const pk = findPeaks(xs, ys, 0.2);
+  const left = pk.find(p => p.x < 0), right = pk.find(p => p.x > 0);
+  check('W4 on resonance (n_g = 1, Δ = 0): two peaks at ±g/2π', '±5.8 MHz (spec text: ±5.82)', `${f(left.x)} / +${f(right.x)} MHz`, '0.05 MHz',
+    pk.length === 2 && Math.abs(Math.abs(left.x) - 5.8) < 0.05 && Math.abs(right.x - 5.8) < 0.05);
+  const w = fwhm(x => t2(x, 0, g, kappa, gamma), right.x, 4);
+  check('W4 peak FWHM', 'κ/2 + γ = 1.10 MHz', `${f(w.width)} MHz`, '0.05 MHz', Math.abs(w.width - 1.10) < 0.05);
+  check('W4 peak height of |t|², normalised to the empty cavity', '0.134', f(w.y), '2 %', rel(w.y, 0.134) < 0.02);
+  // far detuned: single cavity-like peak at −g²/Δ (qubit in ground state)
+  const D = 200, xs2 = [], ys2 = [];
+  for (let x = -3; x <= 3; x += 0.0005) { xs2.push(x); ys2.push(t2(x, D, g, kappa, gamma)); }
+  const pk2 = findPeaks(xs2, ys2, 0.5);
+  const expShift = -g * g / D;
+  check('W4 at |Δ| ≫ g (Δ/2π = 200 MHz): one cavity-like peak shifted by −g²/Δ', `${f(expShift)} MHz`, `${pk2.map(p => f(p.x)).join(', ')} MHz`, '2 %',
+    pk2.length === 1 && rel(pk2[0].x, expShift) < 0.02);
+}
+
+// 7. W2 CPB transitions at the sweet spot, E_J tuned to resonance
+{
+  const tr = cpbTransitions(PAPER.EC.value, DERIVED.EJ_resonance_GHz, 1);
+  check('W2 CPB transition energies at the sweet spot (E_C = 5.2 GHz, E_J = 6.044 GHz)', 'E₀₁ = 6.01 GHz, E₁₂ = 38.9 GHz',
+    `E₀₁ = ${f(tr.E01)} GHz, E₁₂ = ${f(tr.E12)} GHz`, '1 %', rel(tr.E01, 6.01) < 0.01 && rel(tr.E12, 38.9) < 0.01);
+}
+
+// 8. Thermal photon number
+{
+  const n = nThermal(PAPER.nu_r.value * 1e9, 0.1, SI.h, SI.kB);
+  check('Thermal photon number at 6.044 GHz, 100 mK', '0.058', f(n, 3), '2 %', rel(n, 0.058) < 0.02);
+}
+
+// 9. Dispersive phase limit
+{
+  const pPos = dispersivePhase(g, 0.01, kappa), pNeg = dispersivePhase(g, -0.01, kappa);
+  const ok = Math.abs(pPos - Math.PI / 2) < 1e-3 && Math.abs(pNeg + Math.PI / 2) < 1e-3;
+  check('W8 dispersive phase limit: φ → ±π/2 for large 2g²/(κΔ)', '±90°', `${f(pPos * 180 / Math.PI)}°, ${f(pNeg * 180 / Math.PI)}° (Δ/2π = ±0.01 MHz)`, 'sign and limit', ok);
+}
+
+// 10. Critical photon number for the W5 default preset
+{
+  const D = W5_DEFAULT_DELTA;
+  const n = nCrit(g, D), exp = D * D / (4 * g * g);
+  check(`Critical photon number n_crit = Δ²/4g² for the dispersive-readout preset (Δ/2π = ${D} MHz)`, `${f(exp)}`, f(n), '1 %', rel(n, exp) < 0.01 && rel(n, 74.32) < 0.01);
+}
+
+// 11. Flux bias in the W3 preset
+{
+  const phi = fluxForEJ(PAPER.EJmax.value, PAPER.nu_r.value);
+  check('Flux bias in the W3 preset, Φ_b/Φ₀ (E_J = 6.044 GHz)', '0.227', f(phi, 4), '1 %', rel(phi, 0.227) < 0.01);
+}
+
+// Extra must-pass values from sections 7–9
+{
+  const EC = PAPER.EC.value, EJ = DERIVED.EJ_resonance_GHz;
+  const curv = sweetCurvature(EC, EJ);
+  check('Sweet-spot curvature (4E_C)²/(2E_J)', '≈ 35.8 GHz', `${f(curv)} GHz`, '1 %', rel(curv, 35.8) < 0.01);
+  const shift = curv * 0.01 ** 2 * 1e3;
+  check('Shift for δn_g = 0.01 at n_g = 1', '≈ 3.6 MHz', `${f(shift)} MHz`, '2 %', rel(shift, 3.6) < 0.02);
+  const slope = Math.abs(dEa_dng(EC, EJ, 0.75));
+  check('Slope 4E_C E_el/E_a at n_g = 0.75', '≈ 13.6 GHz per unit n_g (≈ 136 MHz for δn_g = 0.01)', `${f(slope)} GHz`, '1 %', rel(slope, 13.6) < 0.01);
+  check('Q from κ: ω_r/κ', '≈ 7,600', f(DERIVED.Q_from_kappa), '1 %', rel(DERIVED.Q_from_kappa, 7600) < 0.01);
+  check('Photon lifetime 1/κ', '≈ 199 ns', `${f(DERIVED.T_photon_ns)} ns`, '1 %', rel(DERIVED.T_photon_ns, 199) < 0.01);
+  check('C_g/C_Σ = ħg/(eV_rms)', '≈ 0.024', f(DERIVED.Cg_over_CSigma, 3), '2 %', rel(DERIVED.Cg_over_CSigma, 0.024) < 0.02);
+  check('Resonator capacitance from V_rms', '≈ 2 pF', `${f(DERIVED.C_resonator_pF, 3)} pF`, '2 %', rel(DERIVED.C_resonator_pF, 2.0) < 0.02);
+  check('Vacuum field E_rms ≈ V_rms / 5 µm gap', '≈ 0.2 V/m', `${f(DERIVED.Erms_check, 3)} V/m`, '1 %', rel(DERIVED.Erms_check, 0.2) < 0.01);
+  check('g/ω_r', '≈ 9.6 × 10⁻⁴', DERIVED.g_over_omega_r.toExponential(2), '1 %', rel(DERIVED.g_over_omega_r, 9.6e-4) < 0.01);
+  check('Vacuum Rabi peak full width κ/2 + γ', '1.1 MHz', `${f(DERIVED.fwhm_MHz)} MHz`, '1 %', rel(DERIVED.fwhm_MHz, 1.1) < 0.01);
+  check('Splitting / linewidth', '≈ 10.5', f(DERIVED.split_over_width), '1 %', rel(DERIVED.split_over_width, 10.5) < 0.01);
+  check('g/κ, g/γ', '7.3, 8.3', `${f(DERIVED.g_over_kappa, 3)}, ${f(DERIVED.g_over_gamma, 3)}`, '1 %', rel(DERIVED.g_over_kappa, 7.25) < 0.01 && rel(DERIVED.g_over_gamma, 8.29) < 0.01);
+  check('Vacuum Rabi period 1/ν_Rabi', '86 ns', `${f(DERIVED.rabi_period_ns)} ns`, '1 %', rel(DERIVED.rabi_period_ns, 86.2) < 0.01);
+  check('Next charge state at n_g = 1: 8E_C', '≈ 42 GHz', `${f(DERIVED.next_charge_gap_GHz)} GHz`, '1 %', rel(DERIVED.next_charge_gap_GHz, 41.6) < 0.01);
+  check('ħω_r/k_B', '≈ 0.29 K', `${f(DERIVED.hnu_over_kB_K, 3)} K`, '1 %', rel(DERIVED.hnu_over_kB_K, 0.29) < 0.01);
+  // two-level E_a at the resonance point equals ν_r
+  const ea = Ea(EC, EJofFlux(PAPER.EJmax.value, DERIVED.Phi_b_resonance), 1);
+  check('ν_a(n_g = 1, Φ_b = 0.227) = ν_r', '6.044 GHz', `${f(ea, 5)} GHz`, '0.1 %', rel(ea, 6.044) < 0.001);
+}
+
+const nPass = results.filter(r => r.ok).length;
+const sum = document.getElementById('summary');
+sum.textContent = `${nPass} / ${results.length} tests pass`;
+sum.className = nPass === results.length ? 'pass' : 'fail';
+window.__results = results;
+</script>
+</body>
+</html>
