@@ -1,0 +1,127 @@
+# REPORT · Digital twin of the Wallraff 2004 poster
+
+Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, nothing pushed).
+
+## 1. Summary
+
+1. The page works end to end on phone and desktop widths: header, poster map with tap targets, sticky 1–4 nav, collapsed poster text for every block, “Go deeper” expansions, deep links (`#s3-5`, `#w6`, …).
+2. All eight widgets are built (W6, W4, W3 bands + noise, W8 for Figs. 2b/3d/4ab/4c, W5, W2, W1, W7) plus the section-2 schematic toggle; they load only when their block is first expanded.
+3. Derivations D1–D7 are written out in full with KaTeX, plus “What to say if asked” boxes in every expanded block, including the three required Section 4 questions.
+4. All 28 checks on `tests/physics.test.html` pass (the 11 required ones plus 17 extra checks of section 7/9 values).
+5. No live URL yet: the site is not deployed and `assets/qr.svg` is **not generated**, because the final URL is not decided (see 7).
+
+## 2. Milestones
+
+| # | Milestone | Status | Commit |
+|---|---|---|---|
+| 1 | Shell and tokens | done | `bc3da56` (index.html itself landed in `d7f61e7`, see 5) |
+| 2 | Constants and physics core with tests | done | `8cf26d2` |
+| 3 | W6 vacuum Rabi / decoherence animation | done | `c42e645` |
+| 4 | W4 transmission spectrum | done | `325c9f1` |
+| 5 | W3 sweet spot | done | `5d17009` |
+| 6 | W8 results models (+ figure crops) | done | `ff6d77c` |
+| 7 | Section text, D1–D7, Q&A, timeline | done | `d7f61e7` |
+| 8 | W5, W2, W1, W7 | done | `966dfa9` |
+| 9 | Polish: a11y fixes, QR tool, README, REPORT | partial (no Lighthouse, see 6) | `618bc3d` + the commit adding this report |
+
+## 3. Test results (`tests/physics.test.html`, Chromium, all PASS)
+
+| # | Test | Expected | Computed | Tol. |
+|---|---|---|---|---|
+| 1 | Resonant vacuum Rabi oscillation, P_e = cos²(gt), period π/g | 86.2 ns | 86.207 ns (max \|P_e − cos²\| = 2e-11) | 0.5 % |
+| 2 | Lindblad integrator conserves Tr ρ over 2 µs | 1 | max \|Tr ρ − 1\| = 5.6e-15 | 1e-9 |
+| 3 | Empty-cavity photon decay at t = 1/κ | e⁻¹ = 0.3679 | 0.3679 at 198.9 ns | 1 % |
+| 4 | W4 on resonance: two peaks at ±g/2π | ±5.8 MHz | ±5.823 MHz | 0.05 MHz |
+| 5 | W4 peak FWHM | 1.10 MHz | 1.100 MHz | 0.05 MHz |
+| 6 | W4 peak height (bare cavity = 1) | 0.134 | 0.1341 | 2 % |
+| 7 | W4 at Δ/2π = 200 MHz: one peak at −g²/Δ | −0.1682 MHz | −0.1681 MHz | 2 % |
+| 8 | W2 CPB transitions at sweet spot | E₀₁ 6.01, E₁₂ 38.9 GHz | 6.012, 38.91 GHz | 1 % |
+| 9 | Thermal photon number, 6.044 GHz, 100 mK | 0.058 | 0.0582 | 2 % |
+| 10 | Dispersive phase limit | ±90° | ±89.99° | sign + limit |
+| 11 | n_crit = Δ²/4g² for the W5 preset (Δ/2π = 100 MHz) | 74.32 | 74.32 | 1 % |
+| 12 | Flux bias of the W3 preset Φ_b | 0.227 | 0.2274 | 1 % |
+| 13 | (4E_C)²/(2E_J) | 35.8 GHz | 35.79 GHz | 1 % |
+| 14 | Shift for δn_g = 0.01 at n_g = 1 | 3.6 MHz | 3.579 MHz | 2 % |
+| 15 | Slope at n_g = 0.75 | 13.6 GHz | 13.57 GHz | 1 % |
+| 16 | Q = ω_r/κ | ≈ 7,600 | 7555 | 1 % |
+| 17 | 1/κ | 199 ns | 198.9 ns | 1 % |
+| 18 | C_g/C_Σ | 0.024 | 0.0240 | 2 % |
+| 19 | Resonator C from V_rms | 2 pF | 2.00 pF | 2 % |
+| 20 | E_rms ≈ V_rms/5 µm | 0.2 V/m | 0.200 V/m | 1 % |
+| 21 | g/ω_r | 9.6e-4 | 9.60e-4 | 1 % |
+| 22 | κ/2 + γ | 1.1 MHz | 1.100 MHz | 1 % |
+| 23 | Splitting / linewidth | 10.5 | 10.55 | 1 % |
+| 24 | g/κ, g/γ | 7.3, 8.3 | 7.25, 8.29 | 1 % |
+| 25 | 1/ν_Rabi | 86 ns | 86.21 ns | 1 % |
+| 26 | 8E_C | 42 GHz | 41.60 GHz | 1 % |
+| 27 | ħω_r/k_B | 0.29 K | 0.290 K | 1 % |
+| 28 | ν_a(n_g = 1, Φ_b = 0.227) | 6.044 GHz | 6.0440 GHz | 0.1 % |
+
+## 4. Decisions (choices the spec left open)
+
+- **Paper source.** `Wallraf_QED.pdf` was not supplied; `Papers/CavityQED.pdf` in the course folder is the arXiv version (cond-mat/0407325v1). I checked the section-9 numbers against its text and cropped the figures from it. The crops carry the required credit line plus a note that the panels are labelled A–D there (Nature: a–d).
+- **Poster file.** The poster supplied is “Wallraff 2004 Poster — v4 (green).pdf”, not `Wallraff2004_poster_C3_A0.pdf`. Its sampled colours match the spec's C3 tokens to within 1–2 RGB units (#E3D7BF vs #E4D8C0, #006F7A vs #00707A …), so I used the spec's tokens.
+- **Plotting:** hand-written SVG (`js/plot.js`), no uPlot. Heat maps (Fig. 3d, optional Fig. 4c map) are drawn on a canvas and embedded as an SVG image under SVG axes. Their colours are interpolated between existing tokens (panel ↔ teal/ink), so no new hues.
+- **Extra modules:** `js/ui.js` (sliders/chips/readouts shared by widgets) and `js/widgets/schematic.js` (section-2 toggle), both outside the listed layout.
+- **W3 bands:** the two-level levels are drawn as mean ± E_a/2 about the mean of the two charge energies, so the dashed charge parabolas E_C(n − n_g)² stay parabolas. The caption says so.
+- **W3 default flux** Φ_b = 0.2274 (E_J = ν_r), computed, not typed.
+- **W8 Fig. 4b axis:** y runs 0–0.16, not the paper's 0–0.1, because the linear-response peaks are 0.134 high; the bare cavity runs off the top as in the paper.
+- **W8 Fig. 4a,b thermal model:** each manifold n ≥ 1 carries total weight P(n), split equally over its four lines; each line's height uses the vacuum-peak height. Labelled “qualitative”.
+- **W8 Fig. 3d crosshair** starts at (n_g, Φ_b) = (0.75, 0.35).
+- **“W8 preset” for n_crit (test 11)** read as the dispersive-readout widget's default, Δ/2π = 100 MHz (W5 is where n_crit is shown). The value is stored in `constants.js` as a UI preset, not a paper value.
+- **Section ids.** `#s1`, `#s2` open their first block; `#s3`, `#s4` only scroll. I added `#s4-band` and `#s4-qa`. The section-4 Q&A has its own collapsible block after the teal band.
+- **Collapsed state of section 1** shows the 13 poster cards as a compact swipe row; expanding replaces it with W1.
+- **2.1 and 3.2 drawings** from the poster are not redrawn in the collapsed state; W2 and W3 replace them in the expanded state. Only the two section-2 schematics were redrawn, as the spec asks.
+- **Timeline references** link to Google Scholar searches of the titles (titles written from memory, see 6). The 2004 card links the paper's DOI. The Nobel card links to `nobelprize.org/prizes/physics/2025/summary/`.
+- **Q&A boxes for 3.4, 3.5, 3.6, 2.1, 3.3 and section 1** had no content in the spec. I wrote two questions each using only facts from the spec or the paper.
+
+## 5. Deviations from the spec
+
+- **Order of work:** the physics core and tests were written before `index.html`, and the page text went in one pass. So the shell commit holds CSS/vendor/nav JS, and `index.html` arrived with the “text” commit. Each milestone still has its own commit.
+- **Linewidth correction carried in:** the band says “≈ 10 line widths apart (each peak ≈ κ/2 + γ ≈ 1.1 MHz wide)”. The note under it reads “corrected from the printed poster; see D5 and D7”, without quoting the old number. 0.75 MHz appears nowhere on the page.
+- **`3d/` holds `.gitkeep`** so git keeps the folder. It is otherwise empty.
+- **3D HEAD check and the console:** with `3d/index.html` missing, the page shows the placeholder and throws no script errors. Chrome still prints one network line, “Failed to load resource: 404”, for the HEAD request; browsers cannot suppress it. If that matters, replace the HEAD check by a flag in `main.js`.
+- **Poster-map header strips** (the thin “1 · 2 · 3 · 4” title bars) are under 44 px tall at phone width. The subsection and figure targets around them are large. I left them, because enlarging them would overlap the subsection targets.
+
+## 6. Unverified items
+
+- Not tested: iOS Safari on a real device, WebKit via Playwright, and Firefox. Playwright is not installed here, and I did not download it. Only the Chromium-based in-app browser was used.
+- Lighthouse was not run (not available offline here). Measured instead: uncompressed first-load payload ≈ 620 kB plus the KaTeX font files actually used. Widget JS and figures (≈ 550 kB) load lazily. There are no external requests.
+- `prefers-reduced-motion`: implemented (W6 opens on the final state with a Play button, no autoplay, no smooth scrolling) but not checked under emulation.
+- 44 × 44 px targets were checked by script at 360 px. Remaining exceptions: the poster-map header strips (see 5).
+- Timeline reference titles were written from memory and link to Scholar searches, not checked DOIs. The Nobel URL was not opened.
+- Two explanatory sentences of my own deserve a presenter's check. In the sweet-spot box: “at n_g = 1 both qubit states carry the same average charge”, which explains why an electrometer is blind. In the section-1 Q&A: what was new in 2004.
+- QR scanning from 1.5 m was not tested (no QR generated yet).
+
+## 7. Questions for the presenters
+
+1. **Final URL:** which GitHub account and repository name? A short name keeps the QR low-density; with a URL like `https://user.github.io/twin/` the code is version 3 (29 × 29 modules), about 1.9 mm per module in a 70 mm box.
+2. **Names:** replace `Losel [SURNAME]` and `[PARTNER NAME]` (top of `index.html`) — kept as placeholders on purpose.
+3. **Poster correction:** the printed results band still says “~15 line widths … (κ + γ)/2”. Fix it on the poster to match the twin (≈ 10 line widths, each peak ≈ κ/2 + γ ≈ 1.1 MHz)?
+4. **Poster file name / variant:** the spec says C3 (`…_C3_A0.pdf`), the file is “v4 (green)”. Confirm it is the one being printed.
+5. **Figure source:** is it acceptable to show figure crops from the arXiv version (panel letters A–D) with the Nature credit line, or do you want crops from the Nature PDF?
+
+## 8. How to run and deploy
+
+Run locally:
+
+```powershell
+cd twin
+python -m http.server 8000
+```
+
+Page: <http://localhost:8000/> · tests: <http://localhost:8000/tests/physics.test.html>
+
+Deploy to GitHub Pages (once the repository exists):
+
+```powershell
+cd twin
+git remote add origin https://github.com/<user>/<repo>.git
+git push -u origin main
+```
+
+Then go to Settings → Pages → *Deploy from a branch* → `main` / `(root)`. The URL is `https://<user>.github.io/<repo>/`; write it into `README.md` and never move it.
+
+QR code (after the URL is final): open `http://localhost:8000/tools/make-qr.html`, paste the URL, download `qr.svg` and `qr.png`, save both to `assets/`, then commit.
+
+3D model: copy the model's single HTML file to `twin/3d/index.html` (plus any assets under `3d/`), then commit and push. The page detects it and embeds it under Fig. 1; the a/b/c letters send `{type: "twin:focus", target}` messages to it.
