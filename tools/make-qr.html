@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make the poster QR code</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+  body { font-family: var(--font-body); background: var(--paper); color: var(--ink); max-width: 680px; margin: 0 auto; padding: 16px; }
+  h1 { font-family: var(--font-head); font-size: 26px; }
+  input { width: 100%; font: inherit; padding: 10px; border: 2px solid var(--ink); border-radius: 7px; background: var(--panel); }
+  button { font: 700 15px var(--font-body); padding: 10px 16px; border-radius: 22px; border: 2px solid var(--ink); background: var(--ink); color: var(--panel); cursor: pointer; margin: 8px 8px 0 0; }
+  #out { background: var(--panel); border: 2px solid var(--ink); border-radius: 7px; padding: 12px; margin-top: 12px; max-width: 360px; }
+  #out svg { display: block; width: 100%; height: auto; }
+  .muted { color: var(--ink-muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Poster QR code</h1>
+<p>Run once, for the final URL only. Settings from the spec: error correction level Q, quiet zone of 4 modules, ink #1F2F2C on #F3ECDD. Downloads <code>qr.svg</code> and a 2000 px <code>qr.png</code>; save both into <code>assets/</code> and commit them.</p>
+<label for="url"><b>Final twin URL</b></label>
+<input id="url" type="url" placeholder="https://USER.github.io/REPO/" autocomplete="off">
+<div>
+  <button id="go" type="button">Generate</button>
+  <button id="svg" type="button" disabled>Download qr.svg</button>
+  <button id="png" type="button" disabled>Download qr.png (2000 px)</button>
+</div>
+<p class="muted" id="info"></p>
+<div id="out"></div>
+<script src="../vendor/qrcode/qrcode.js"></script>
+<script>
+  const INK = '#1F2F2C', BG = '#F3ECDD', QUIET = 4;
+  let svgText = '', qr = null;
+  function build(url) {
+    qr = qrcode(0, 'Q');
+    qr.addData(url, 'Byte');
+    qr.make();
+    const n = qr.getModuleCount(), N = n + 2 * QUIET;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + QUIET},${r + QUIET}h1v1h-1z`;
+    svgText = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><title>QR code: ${url.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title><rect width="${N}" height="${N}" fill="${BG}"/><path d="${d}" fill="${INK}"/></svg>`;
+    document.getElementById('out').innerHTML = svgText;
+    document.getElementById('info').textContent = `${n} × ${n} modules (version ${(n - 17) / 4}), level Q, ${N} modules with quiet zone. A 70 mm box gives ${(70 / N).toFixed(2)} mm per module.`;
+    document.getElementById('svg').disabled = false;
+    document.getElementById('png').disabled = false;
+  }
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  document.getElementById('go').onclick = () => {
+    const url = document.getElementById('url').value.trim();
+    if (!/^https?:\/\//.test(url)) { document.getElementById('info').textContent = 'Enter a full URL starting with https://'; return; }
+    build(url);
+  };
+  document.getElementById('svg').onclick = () => download(new Blob([svgText], { type: 'image/svg+xml' }), 'qr.svg');
+  document.getElementById('png').onclick = () => {
+    const n = qr.getModuleCount(), N = n + 2 * QUIET, S = 2000, m = S / N;
+    const cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = INK;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) {
+      const x0 = Math.round((c + QUIET) * m), y0 = Math.round((r + QUIET) * m);
+      ctx.fillRect(x0, y0, Math.round((c + QUIET + 1) * m) - x0, Math.round((r + QUIET + 1) * m) - y0);
+    }
+    cv.toBlob((b) => download(b, 'qr.png'), 'image/png');
+  };
+</script>
+</body>
+</html>
