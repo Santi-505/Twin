@@ -1,0 +1,86 @@
+/* Design tokens: poster variant C3 ("teal + red on kraft"), spec section 4.
+   Every colour, font and motif value used by the site lives here. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/dm-sans-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  /* Colours (spec table, section 4) */
+  --paper: #E4D8C0;          /* page background (kraft) */
+  --panel: #F3ECDD;          /* section panels, cards */
+  --ink: #1F2F2C;            /* body text, borders, equations */
+  --ink-muted: #4C5853;      /* captions, secondary text */
+  --photon: #00707A;         /* teal: resonator / photon */
+  --qubit: #C42D29;          /* red: Cooper pair box / qubit */
+  --line: #D3C6AC;           /* hairlines, table rules, gridlines */
+  --photon-soft: #D5E7E3;    /* "after 2004" timeline cards */
+  --qubit-soft: #F6DED6;     /* sweet-spot callout background */
+  --before-card: #E9DFCB;    /* timeline cards before 2004 */
+  --before-year: #655B47;    /* year text on before-2004 cards */
+  --rail-before: #C9BB9C;    /* timeline rail before 2004 */
+  --rail-dot-before: #B3A584;/* timeline dots before 2004 */
+  --figure-tile: #FFFFFF;    /* tile behind the paper's figure images */
+  --cream: #F3ECDD;          /* cream numerals / text on teal and red (= panel) */
+
+  /* Typography */
+  --font-head: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-h1: clamp(32px, 8.6vw, 36px);
+  --fs-h2: 24px;
+  --fs-h3: 19px;
+  --fs-body: 16px;
+  --fs-caption: 13.5px;
+  --lh-body: 1.55;
+  --tracking-head: -0.01em;
+  --measure: 680px;
+
+  /* Motifs */
+  --misregistration: 4px 3px 0 rgba(196, 45, 41, 0.30);
+  --panel-border: 2px solid var(--ink);
+  --panel-radius: 7px;
+  --panel-shadow: 6px 6px 0 var(--qubit);
+  --badge-size: 40px;
+  --callout-border: 1.5px solid var(--qubit);
+  --figure-pad: 6px;
+  --tap: 44px;
+}
