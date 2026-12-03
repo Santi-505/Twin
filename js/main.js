@@ -77,7 +77,15 @@ document.querySelectorAll('.block > .more-btn').forEach((btn) => {
 });
 
 // ---------- Deep links ----------
-function openTarget(id, { scroll = true } = {}) {
+// While the page is still loading (fonts, maths, images), layout keeps moving,
+// so a deep link on first load scrolls instantly and re-aligns once things
+// settle, unless the reader has started scrolling by themself.
+let userMoved = false;
+['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) =>
+  window.addEventListener(t, () => { userMoved = true; }, { passive: true, once: true }));
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+function openTarget(id, { scroll = true, initial = false } = {}) {
   const el = id && document.getElementById(id);
   if (!el) return false;
   // section-level ids open their designated block
@@ -86,16 +94,23 @@ function openTarget(id, { scroll = true } = {}) {
   // a target inside an expanded area: open every enclosing block
   let b = block;
   while (b) { setOpen(b, true, { updateHash: false }); b = blockOf(b.parentElement); }
-  if (scroll) {
+  if (scroll && initial) {
+    const align = () => { if (!userMoved) el.scrollIntoView({ behavior: 'auto', block: 'start' }); };
+    requestAnimationFrame(align);
+    if (document.readyState !== 'complete') window.addEventListener('load', align, { once: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+    setTimeout(align, 600);
+    setTimeout(align, 1500);
+  } else if (scroll) {
     requestAnimationFrame(() => el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }));
   }
   return true;
 }
-function fromHash() {
+function fromHash(initial = false) {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (id) openTarget(id);
+  if (id) openTarget(id, { initial: initial === true });
 }
-window.addEventListener('hashchange', fromHash);
+window.addEventListener('hashchange', () => fromHash());
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (!a) return;
@@ -176,7 +191,7 @@ document.querySelectorAll('[data-focus]').forEach((b) => {
 function boot() {
   renderMath(document.body);
   setup3d();
-  if (location.hash) fromHash();
+  if (location.hash) fromHash(true);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
