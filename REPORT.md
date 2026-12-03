@@ -8,7 +8,7 @@ Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, not
 2. All eight widgets are built (W6, W4, W3 bands + noise, W8 for Figs. 2b/3d/4ab/4c, W5, W2, W1, W7) plus the section-2 schematic toggle; they load only when their block is first expanded.
 3. Derivations D1–D7 are written out in full with KaTeX, plus “What to say if asked” boxes in every expanded block, including the three required Section 4 questions.
 4. All 28 checks on `tests/physics.test.html` pass (the 11 required ones plus 17 extra checks of section 7/9 values).
-5. Final URL chosen: <https://santi-505.github.io/Twin/>. `assets/qr.svg` and `assets/qr.png` encode it (checked by decoding, see 6). Not deployed yet: the repository returned 404 on 3 December 2026 (not created yet, or private), and nothing has been pushed.
+5. **Live:** <https://santi-505.github.io/Twin/> (GitHub Pages from `main`, deployed 3 December 2026). `assets/qr.svg` and `assets/qr.png` encode exactly this URL (checked by decoding, see 6). On the live site: 28/28 tests pass, no requests leave the site, and deep links (`#s3-6`, `#fig-4c`, `#s2-1`) open their block and land under the sticky bar. The lowercase path `/twin/` returns 404, so the capital T matters.
 
 ## 2. Milestones
 
@@ -22,7 +22,9 @@ Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, not
 | 6 | W8 results models (+ figure crops) | done | `ff6d77c` |
 | 7 | Section text, D1–D7, Q&A, timeline | done | `d7f61e7` |
 | 8 | W5, W2, W1, W7 | done | `966dfa9` |
-| 9 | Polish: a11y fixes, QR tool, README, REPORT | partial (no Lighthouse, see 6) | `618bc3d` + the commit adding this report |
+| 9 | Polish: a11y fixes, QR tool, README, REPORT | partial (no Lighthouse, see 6) | `618bc3d`, `fdd7a89` |
+| – | QR for the final URL; deploy | done | `ce7f208` |
+| – | Fix: deep-link scroll on first load (found on the live site) | done | `712413c` |
 
 ## 3. Test results (`tests/physics.test.html`, Chromium, all PASS)
 
@@ -80,6 +82,7 @@ Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, not
 - **Order of work:** the physics core and tests were written before `index.html`, and the page text went in one pass. So the shell commit holds CSS/vendor/nav JS, and `index.html` arrived with the “text” commit. Each milestone still has its own commit.
 - **Linewidth correction carried in:** the band says “≈ 10 line widths apart (each peak ≈ κ/2 + γ ≈ 1.1 MHz wide)”. The note under it reads “corrected from the printed poster; see D5 and D7”, without quoting the old number. 0.75 MHz appears nowhere on the page.
 - **`3d/` holds `.gitkeep`** so git keeps the folder. It is otherwise empty.
+- **Deep-link scroll on load:** on the live site a smooth scroll started before fonts and maths had laid out, and stopped far from the target. Deep links on first load now scroll instantly and re-align after `load` and `document.fonts.ready`, unless the reader has already scrolled. Clicks inside the page still scroll smoothly.
 - **3D HEAD check and the console:** with `3d/index.html` missing, the page shows the placeholder and throws no script errors. Chrome still prints one network line, “Failed to load resource: 404”, for the HEAD request; browsers cannot suppress it. If that matters, replace the HEAD check by a flag in `main.js`.
 - **Poster-map header strips** (the thin “1 · 2 · 3 · 4” title bars) are under 44 px tall at phone width. The subsection and figure targets around them are large. I left them, because enlarging them would overlap the subsection targets.
 
