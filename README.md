@@ -47,20 +47,21 @@ Every section and subsection has an id: `#s1`, `#s2`, `#s2-1`, `#s3`, `#fig-1`, 
 
 ## Deploy (GitHub Pages)
 
-1. Create a repository with a short name (short URL = low-density QR), push this folder's
-   contents to the root of `main`.
+1. Push this folder's contents to the root of `main` of `Santi-505/Twin`
+   (`git push -u origin main`; the remote is already set).
 2. Repository → Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, folder `/ (root)`.
-3. The site is served at `https://<user>.github.io/<repo>/`.
+3. The site is served at `https://santi-505.github.io/Twin/`.
 
-**Final URL:** _not decided yet_ — fill in here once Pages is live:
-`https://<user>.github.io/<repo>/`
+**Final URL:** <https://santi-505.github.io/Twin/>
+(repository: <https://github.com/Santi-505/Twin>; the path `/Twin/` is case-sensitive)
 
 > This URL must never move once the QR code is printed. Do not rename the repository or the
 > account, and do not change the Pages source afterwards.
 
 ## QR code
 
-Run once, after the URL above is final:
+Done: `assets/qr.svg` and `assets/qr.png` encode `https://santi-505.github.io/Twin/`
+(version 4, 33 × 33 modules, ≈ 1.7 mm per module in a 70 mm box). To regenerate:
 
 1. Serve the folder locally and open `tools/make-qr.html`.
 2. Paste the final URL, press *Generate*, download `qr.svg` and `qr.png` (2000 px).

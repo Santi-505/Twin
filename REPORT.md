@@ -8,7 +8,7 @@ Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, not
 2. All eight widgets are built (W6, W4, W3 bands + noise, W8 for Figs. 2b/3d/4ab/4c, W5, W2, W1, W7) plus the section-2 schematic toggle; they load only when their block is first expanded.
 3. Derivations D1–D7 are written out in full with KaTeX, plus “What to say if asked” boxes in every expanded block, including the three required Section 4 questions.
 4. All 28 checks on `tests/physics.test.html` pass (the 11 required ones plus 17 extra checks of section 7/9 values).
-5. No live URL yet: the site is not deployed and `assets/qr.svg` is **not generated**, because the final URL is not decided (see 7).
+5. Final URL chosen: <https://santi-505.github.io/Twin/>. `assets/qr.svg` and `assets/qr.png` encode it (checked by decoding, see 6). Not deployed yet: the repository returned 404 on 3 December 2026 (not created yet, or private), and nothing has been pushed.
 
 ## 2. Milestones
 
@@ -91,11 +91,11 @@ Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, not
 - 44 × 44 px targets were checked by script at 360 px. Remaining exceptions: the poster-map header strips (see 5).
 - Timeline reference titles were written from memory and link to Scholar searches, not checked DOIs. The Nobel URL was not opened.
 - Two explanatory sentences of my own deserve a presenter's check. In the sweet-spot box: “at n_g = 1 both qubit states carry the same average charge”, which explains why an electrometer is blind. In the section-1 Q&A: what was new in 2004.
-- QR scanning from 1.5 m was not tested (no QR generated yet).
+- QR: the PNG decodes to exactly `https://santi-505.github.io/Twin/` with OpenCV when scaled to 400 px and 120 px. OpenCV's detector fails on the full 2000 px image, a known limit of that detector, not of the code. Scanning the printed code from 1.5 m with a phone is untested.
 
 ## 7. Questions for the presenters
 
-1. **Final URL:** which GitHub account and repository name? A short name keeps the QR low-density; with a URL like `https://user.github.io/twin/` the code is version 3 (29 × 29 modules), about 1.9 mm per module in a 70 mm box.
+1. **Final URL (decided):** `https://santi-505.github.io/Twin/` (QR version 4, 33 × 33 modules, about 1.7 mm per module in a 70 mm box). Create the repository `Santi-505/Twin`, push, and enable Pages; never rename it afterwards.
 2. **Names:** replace `Losel [SURNAME]` and `[PARTNER NAME]` (top of `index.html`) — kept as placeholders on purpose.
 3. **Poster correction:** the printed results band still says “~15 line widths … (κ + γ)/2”. Fix it on the poster to match the twin (≈ 10 line widths, each peak ≈ κ/2 + γ ≈ 1.1 MHz)?
 4. **Poster file name / variant:** the spec says C3 (`…_C3_A0.pdf`), the file is “v4 (green)”. Confirm it is the one being printed.
@@ -112,16 +112,15 @@ python -m http.server 8000
 
 Page: <http://localhost:8000/> · tests: <http://localhost:8000/tests/physics.test.html>
 
-Deploy to GitHub Pages (once the repository exists):
+Deploy to GitHub Pages (the remote `origin` is already set to `https://github.com/Santi-505/Twin.git`):
 
 ```powershell
 cd twin
-git remote add origin https://github.com/<user>/<repo>.git
 git push -u origin main
 ```
 
-Then go to Settings → Pages → *Deploy from a branch* → `main` / `(root)`. The URL is `https://<user>.github.io/<repo>/`; write it into `README.md` and never move it.
+Then go to Settings → Pages → *Deploy from a branch* → `main` / `(root)`. The site will be at `https://santi-505.github.io/Twin/`.
 
-QR code (after the URL is final): open `http://localhost:8000/tools/make-qr.html`, paste the URL, download `qr.svg` and `qr.png`, save both to `assets/`, then commit.
+QR code: done (`assets/qr.svg`, `assets/qr.png`). To regenerate, open `http://localhost:8000/tools/make-qr.html`.
 
 3D model: copy the model's single HTML file to `twin/3d/index.html` (plus any assets under `3d/`), then commit and push. The page detects it and embeds it under Fig. 1; the a/b/c letters send `{type: "twin:focus", target}` messages to it.
