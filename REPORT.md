@@ -59,6 +59,18 @@ Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, not
 | 27 | ħω_r/k_B | 0.29 K | 0.290 K | 1 % |
 | 28 | ν_a(n_g = 1, Φ_b = 0.227) | 6.044 GHz | 6.0440 GHz | 0.1 % |
 
+## Redesign (6 December 2026, presenters' request)
+
+The single long page was split up because it repeated too much of the poster:
+
+- **Start page** (`index.html`): title, citation, presenters and two buttons, **3D chip** and **Poster clarifications**. The interactive poster map is gone.
+- **Poster clarifications** (`clarifications.html`): sections 1–4 keep the poster's numbering. Each block shows its animation or model first and puts the derivation and Q&A behind **Learn more**. Blocks 3.1, 3.3 and 3.4 have no animation, so they show one line and Learn more. The poster's own text, the paper figure images (Figs. 1–4) and the poster map are removed; Section 4's models now say “compare with Fig. X on the poster”. The results-band correction is kept as a “Clarification: how many line widths?” box.
+- **3D chip:** opens full screen with a “Start page” link back. It is no longer embedded under Fig. 1.
+- Widgets on the page start when scrolled near (IntersectionObserver), so the page still loads fast.
+- Reading of the request: “a slider underneath, like the learn more” was taken to mean a **Learn more** expander, not a range slider.
+
+Earlier sections of this report describe the first build; where they mention the poster map, figure crops or the collapsed poster text, those parts no longer exist.
+
 ## 4. Decisions (choices the spec left open)
 
 - **Paper source.** `Wallraf_QED.pdf` was not supplied; `Papers/CavityQED.pdf` in the course folder is the arXiv version (cond-mat/0407325v1). I checked the section-9 numbers against its text and cropped the figures from it. The crops carry the required credit line plus a note that the panels are labelled A–D there (Nature: a–d).

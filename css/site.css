@@ -329,3 +329,42 @@ footer.refs ol { padding-left: 1.4em; }
   .panel { padding: 20px 22px 22px; }
   .tl-card { flex-basis: 260px; }
 }
+
+/* ---------- Clarifications page header ---------- */
+.h1-sm { font-size: clamp(28px, 7.5vw, 34px); }
+.lead { font-size: 17px; margin: 10px 0 12px; }
+.top-links { margin: 8px 0 4px; }
+.top-links .btn { text-decoration: none; display: inline-flex; align-items: center; }
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }
+.toc a {
+  display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 6px 10px;
+  background: var(--panel); border: 2px solid var(--ink); border-radius: var(--panel-radius);
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px;
+}
+.badge.sm { width: 30px; height: 30px; font-size: 16px; }
+.fix-note { margin-top: 20px; }
+.schem-src { display: none; }
+
+/* ---------- Intro (start) page ---------- */
+.intro { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 20px; padding-bottom: 20px; }
+.intro h1 { margin-top: 4px; font-size: clamp(26px, 7.2vw, 36px); }
+.intro .subtitle { font-size: 18px; margin-top: 6px; }
+.intro .citation, .intro .presenters { font-size: 14.5px; margin: 4px 0; }
+.choices { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 18px 0 8px; }
+@media (min-width: 600px) { .choices { grid-template-columns: 1fr 1fr; } }
+.choice {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 14px;
+  background: var(--panel); border: var(--panel-border); border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow); color: var(--ink); text-decoration: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.choice:hover, .choice:focus-visible { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--qubit); }
+.choice:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--qubit); }
+@media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
+.choice .ttl { font-family: var(--font-head); font-weight: 800; font-size: 24px; letter-spacing: var(--tracking-head); line-height: 1.1; }
+.choice .ttl::after { content: "\00a0\2192"; color: var(--qubit); }
+.choice.photon .ttl { color: var(--photon); }
+.choice .desc { color: var(--ink-muted); font-size: 15px; line-height: 1.45; }
+.choice .hd { display: flex; align-items: center; gap: 12px; }
+.choice svg { flex: 0 0 auto; width: 48px; height: 34px; }
+.intro .foot { font-size: var(--fs-caption); color: var(--ink-muted); margin-top: 18px; }

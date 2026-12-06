@@ -32,23 +32,40 @@ function renderMath(el, opts = KATEX_OPTS) {
 }
 
 // ---------- Widgets ----------
-async function initWidgets(scope) {
-  const nodes = scope.querySelectorAll('[data-widget]:not([data-ready])');
-  for (const node of nodes) {
-    node.setAttribute('data-ready', '1');
-    const file = WIDGETS[node.dataset.widget];
-    if (!file) continue;
-    try {
-      const mod = await import(`./widgets/${file}`);
-      mod.mount(node);
-      renderMath(node, { ...KATEX_OPTS, ignoredClasses: ['no-math'] });
-    } catch (err) {
-      node.textContent = 'This widget failed to load.';
-      console.error(err); // eslint-disable-line no-console
-    }
+async function mountNode(node) {
+  if (node.hasAttribute('data-ready')) return;
+  node.setAttribute('data-ready', '1');
+  const file = WIDGETS[node.dataset.widget];
+  if (!file) return;
+  try {
+    const mod = await import(`./widgets/${file}`);
+    mod.mount(node);
+    renderMath(node, { ...KATEX_OPTS, ignoredClasses: ['no-math'] });
+    window.dispatchEvent(new Event('twin:widget'));
+  } catch (err) {
+    node.textContent = 'This widget failed to load.';
+    console.error(err); // eslint-disable-line no-console
   }
 }
+async function initWidgets(scope) {
+  for (const node of scope.querySelectorAll('[data-widget]:not([data-ready])')) await mountNode(node);
+}
 
+// Widgets shown on the page (not behind "Learn more") start when they come near
+// the viewport, so the page loads fast and off-screen animations cost nothing.
+function lazyWidgets() {
+  const nodes = [...document.querySelectorAll('[data-widget]:not([data-ready])')]
+    .filter((n) => !n.closest('.more'));
+  if (!('IntersectionObserver' in window)) { nodes.forEach(mountNode); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      mountNode(e.target);
+    });
+  }, { rootMargin: '600px 0px' });
+  nodes.forEach((n) => io.observe(n));
+}
 // ---------- Collapse / expand ----------
 function blockOf(el) { return el && el.closest('.block'); }
 function setOpen(block, open, { updateHash = true } = {}) {
@@ -58,7 +75,7 @@ function setOpen(block, open, { updateHash = true } = {}) {
   const was = btn.getAttribute('aria-expanded') === 'true';
   if (was === open) return;
   btn.setAttribute('aria-expanded', String(open));
-  btn.querySelector('.lbl').textContent = open ? 'Show less' : 'Go deeper';
+  btn.querySelector('.lbl').textContent = open ? 'Show less' : 'Learn more';
   more.hidden = !open;
   block.classList.toggle('is-open', open);
   if (open && !more.dataset.rendered) {
@@ -88,11 +105,8 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function openTarget(id, { scroll = true, initial = false } = {}) {
   const el = id && document.getElementById(id);
   if (!el) return false;
-  // section-level ids open their designated block
-  let block = el.classList.contains('block') ? el : blockOf(el);
-  if (!block && el.dataset.open) block = document.getElementById(el.dataset.open);
-  // a target inside an expanded area: open every enclosing block
-  let b = block;
+  // a target inside a "Learn more" area: open every enclosing block
+  let b = el.closest('.more') ? blockOf(el) : null;
   while (b) { setOpen(b, true, { updateHash: false }); b = blockOf(b.parentElement); }
   if (scroll && initial) {
     const align = () => { if (!userMoved) el.scrollIntoView({ behavior: 'auto', block: 'start' }); };
@@ -101,6 +115,9 @@ function openTarget(id, { scroll = true, initial = false } = {}) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
     setTimeout(align, 600);
     setTimeout(align, 1500);
+    // widgets above the target may mount (and grow) a little later
+    window.addEventListener('twin:widget', align);
+    setTimeout(() => window.removeEventListener('twin:widget', align), 6000);
   } else if (scroll) {
     requestAnimationFrame(() => el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }));
   }
@@ -123,7 +140,7 @@ document.addEventListener('click', (e) => {
 
 // ---------- Sticky mini-nav ----------
 const nav = document.getElementById('mininav');
-const map = document.getElementById('poster-map');
+const map = document.getElementById('map');
 if (nav && map && 'IntersectionObserver' in window) {
   new IntersectionObserver(([e]) => {
     const above = e.boundingClientRect.bottom < 0;
@@ -190,6 +207,7 @@ document.querySelectorAll('[data-focus]').forEach((b) => {
 // ---------- Boot ----------
 function boot() {
   renderMath(document.body);
+  lazyWidgets();
   setup3d();
   if (location.hash) fromHash(true);
 }

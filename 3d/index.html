@@ -5,7 +5,7 @@
   - Three.js r147 (three.min.js, OrbitControls, RoomEnvironment) served from 3d/vendor/three/
     instead of a CDN; Google Fonts link removed (system fonts are used instead).
   - Embedded mode: inside the twin's iframe only the 3D stage and the view buttons show
-    (no side panel, no display toggles);
+    (no side panel, no display toggles). Opened on its own it has a "Start page" link back to the twin.
     "Open full screen" on the twin opens the complete page.
   - Listens for {type: "twin:focus", target: "chip" | "capacitor" | "cpb"} from the twin
     (same origin only) and flies to that part.
@@ -34,6 +34,8 @@ button{font:inherit;color:inherit}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;padding:14px max(2vw,16px) 12px;border-bottom:1px solid var(--line)}
 h1{font:700 clamp(22px,2.4vw,32px)/1.05 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
 .sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.back{display:inline-flex;align-items:center;min-height:36px;margin:-6px 0 4px -2px;padding:0 10px 0 2px;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;border-radius:8px}
+.back:hover{background:var(--soft)}
 .views{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
 .chip:hover{border-color:var(--mute)}
@@ -131,6 +133,7 @@ aside{border-left:0;border-top:1px solid var(--line)}
 <div class="app">
 <header>
 <div>
+<a class="back" href="../">← Start page</a>
 <h1>The Wallraff 2004 circuit QED chip</h1>
 <p class="sub">Strong coupling of a single photon to a superconducting qubit, Nature 431, 162 (2004). True-scale model built from Fig. 1 and the text.</p>
 </div>

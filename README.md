@@ -1,8 +1,13 @@
 # Digital twin · Wallraff et al., Nature 431, 162 (2004)
 
-A phone-first static page that expands the QUANT-400 poster on *Strong coupling of a single
-photon to a superconducting qubit using circuit quantum electrodynamics* into derivations,
-interactive model plots and a decoherence animation. Visitors reach it from the QR code on the poster.
+A phone-first static site for the QUANT-400 poster on *Strong coupling of a single photon to a
+superconducting qubit using circuit quantum electrodynamics*. Visitors reach it from the QR code on
+the poster and land on a start page with two buttons:
+
+- **3D chip** (`3d/index.html`): the true-scale 3D model of the chip.
+- **Poster clarifications** (`clarifications.html`): for each part of the poster, an animation or
+  interactive model first, then a **Learn more** button with the derivation and likely questions.
+  It does not repeat the poster's text or figures.
 
 No build step, no server code, no CDN: plain HTML, CSS and ES-module JavaScript.
 KaTeX, the fonts and the QR library are vendored.
@@ -16,24 +21,23 @@ cd twin
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000/> for the page and <http://localhost:8000/tests/physics.test.html>
+Then open <http://localhost:8000/> for the start page and <http://localhost:8000/tests/physics.test.html>
 for the must-pass physics tests (all rows must say PASS).
 
 ## Layout
 
 ```
-index.html            the whole page; sections are static HTML
+index.html            start page: two buttons, 3D chip and Poster clarifications
+clarifications.html   poster sections 1–4: animation first, "Learn more" below
 css/tokens.css        design tokens (poster variant C3), nothing else
 css/site.css          layout + components
-js/main.js            nav, collapse/expand, deep links, lazy widget init, 3D slot
+js/main.js            nav, Learn more expanders, deep links, lazy widget start
 js/plot.js            tiny SVG plotting helpers
 js/ui.js              sliders, chips, readouts (shared by widgets)
 js/physics/           constants.js (every number + source), cpb.js, jc.js, lindblad.js
 js/widgets/           w1-timeline … w8-results, schematic.js (section 2 toggle)
-assets/poster/        poster thumbnail for the poster map
-assets/figures/       paper figure crops (credited on the page)
 assets/fonts/         Bricolage Grotesque, DM Sans (OFL)
-3d/                   EMPTY slot for the existing 3D model (see below)
+3d/                   the 3D chip model + vendored Three.js r147 (see below)
 tests/physics.test.html
 tools/make-qr.html    one-off QR generator
 vendor/               KaTeX 0.19.1, qrcode-generator 2.0.4
@@ -41,9 +45,11 @@ vendor/               KaTeX 0.19.1, qrcode-generator 2.0.4
 
 ## Deep links
 
-Every section and subsection has an id: `#s1`, `#s2`, `#s2-1`, `#s3`, `#fig-1`, `#s3-1` … `#s3-6`,
-`#sweet-spot`, `#s4`, `#fig-2b`, `#fig-3`, `#fig-4ab`, `#fig-4c`, `#s4-band`, `#s4-qa`, and the widgets
-`#w1` … `#w8`. Opening a URL with a hash scrolls there and expands it, e.g. `…/#s3-5`.
+On `clarifications.html` every section and subsection has an id: `#s1`, `#s2`, `#s2-1`, `#s3`,
+`#s3-1` … `#s3-6`, `#sweet-spot`, `#s4`, `#fig-2b`, `#fig-3`, `#fig-4ab`, `#fig-4c`, `#s4-band`,
+`#s4-qa`, the widgets `#w1` … `#w8` and the derivations `#d1` … `#d7`. Opening a URL with a hash
+scrolls there; a target inside “Learn more” (such as `#d5`) also opens it. Old links of the form
+`…/Twin/#s3-5` on the start page redirect to `clarifications.html#s3-5`.
 
 ## Deploy (GitHub Pages)
 
@@ -73,8 +79,9 @@ Settings: error correction level Q, quiet zone 4 modules, ink `#1F2F2C` on `#F3E
 
 `3d/index.html` is the presenters' 3D chip model, copied on 6 December 2026 from the claude.ai
 artifact “Circuit QED Chip 3D”. Three.js r147 is vendored in `3d/vendor/three/` (MIT), so it makes
-no CDN or Google Fonts requests. The twin finds it with a `HEAD` request on load and embeds it under
-Fig. 1 in a lazy `<iframe>` (4:3 on phones, 16:9 above 700 px), with an “Open full screen” link.
+no CDN or Google Fonts requests. It opens full screen from the **3D chip** button on the start page and has a “Start page” link
+back. (The old embedded card under Fig. 1 was removed with the poster figures; the embedded mode
+and the a/b/c `twin:focus` hook below are kept in the file but no longer used by the site.)
 
 - **Embedded mode:** inside the iframe the model shows only the 3D stage and its view buttons (no
   side panel, no display toggles). Opened full screen it is the complete page.
