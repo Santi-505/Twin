@@ -69,21 +69,23 @@ Done: `assets/qr.svg` and `assets/qr.png` encode `https://santi-505.github.io/Tw
 
 Settings: error correction level Q, quiet zone 4 modules, ink `#1F2F2C` on `#F3ECDD`.
 
-## Adding the 3D model
+## The 3D model (`3d/`)
 
-The model is a single self-contained HTML file (Three.js). Drop it in as `3d/index.html`
-(plus any files it loads, under `3d/`), commit and push. On load the page sends a `HEAD` request
-for `3d/index.html`; if it exists, the card “Explore the chip in 3D” under Fig. 1 embeds it in a lazy
-`<iframe>` (4:3 on phones, 16:9 above 700 px) and shows an “Open full screen” link. Otherwise a
-placeholder (the poster's chip schematic, “3D model coming soon”) is shown.
+`3d/index.html` is the presenters' 3D chip model, copied on 6 December 2026 from the claude.ai
+artifact “Circuit QED Chip 3D”. Three.js r147 is vendored in `3d/vendor/three/` (MIT), so it makes
+no CDN or Google Fonts requests. The twin finds it with a `HEAD` request on load and embeds it under
+Fig. 1 in a lazy `<iframe>` (4:3 on phones, 16:9 above 700 px), with an “Open full screen” link.
 
-Forward-compatible hook: tapping the letters a, b, c under Fig. 1 sends
+- **Embedded mode:** inside the iframe the model shows only the 3D stage and its view buttons (no
+  side panel, no display toggles). Opened full screen it is the complete page.
+- **Fig. 1 letters:** tapping a, b, c under Fig. 1 sends
+  `{ type: 'twin:focus', target: 'chip' | 'capacitor' | 'cpb' }`; the model (same origin only)
+  selects that part and flies to the Whole chip, Capacitor or Cooper pair box view.
+- **Updating it:** if the artifact changes, copy its new HTML over `3d/index.html` and re-apply
+  the changes listed in the comment at the top of that file (local script paths, no Google Fonts,
+  the `.embed` CSS block, and the `twin:focus` listener).
 
-```js
-iframe.contentWindow.postMessage({ type: 'twin:focus', target: 'chip' | 'capacitor' | 'cpb' }, '*')
-```
-
-The model may listen for it; nothing happens if it does not.
+If `3d/index.html` is removed, the card falls back to a placeholder (“3D model coming soon”).
 
 ## Content rules kept in the code
 

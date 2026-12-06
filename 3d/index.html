@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<!--
+  Circuit QED Chip 3D: copied from the claude.ai artifact of that name (shared with the
+  presenters), 6 December 2026. Changes for the digital twin:
+  - Three.js r147 (three.min.js, OrbitControls, RoomEnvironment) served from 3d/vendor/three/
+    instead of a CDN; Google Fonts link removed (system fonts are used instead).
+  - Embedded mode: inside the twin's iframe only the 3D stage and the view buttons show
+    (no side panel, no display toggles);
+    "Open full screen" on the twin opens the complete page.
+  - Listens for {type: "twin:focus", target: "chip" | "capacitor" | "cpb"} from the twin
+    (same origin only) and flies to that part.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit QED Chip 3D</title>
+<script>if(window.self!==window.top)document.documentElement.classList.add('embed')</script>
+<style>
+/* VOICE work: a lab reference model for a poster on Wallraff et al. 2004
+   IDEA the chip under a microscope: Fig. 1a-c of the paper made walkable, from the 10 mm die down to the junction
+   PICTURE true-scale 3D die (Nb on oxidized Si, false-blue Al box as in Fig. 1c) with live standing wave
+   COLOUR microscope-dark stage, niobium beige-silver, substrate green, Fig. 1 red and blue as working colours
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: header row, 3D stage left, parts/physics panel right; phone: title, stage, panel stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#0b1011);--panel:light-dark(#ffffff,#121a1b);--ink:light-dark(#0f1a1b,#e6eeec);--mute:light-dark(#566566,#9db0ad);--line:light-dark(#dde2de,#253234);--soft:light-dark(#f0f3f1,#182224);--red:light-dark(#cf3434,#ff6b63);--blue:light-dark(#2a58c8,#86a6ff);--nb:#cbbd9f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+.app{display:grid;height:100%;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:auto minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;padding:14px max(2vw,16px) 12px;border-bottom:1px solid var(--line)}
+h1{font:700 clamp(22px,2.4vw,32px)/1.05 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.views{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.chip:hover{border-color:var(--mute)}
+.chip:focus-visible,.tog:focus-visible,.part:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip kbd{font:600 11px Inter,system-ui,sans-serif;opacity:.55}
+.stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 45% 35%,#26363a 0%,#121b1d 55%,#070b0c 100%);touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font:500 13px/1 Inter,system-ui,sans-serif;color:#eef4f2;padding:6px 9px 6px 20px;border-radius:7px;background:rgba(10,16,18,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(4px);transition:opacity .25s,background .2s}
+.lbl::before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--nb);box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+.lbl.q::before{background:#7d9cff}
+.lbl:hover{background:rgba(20,30,34,.92)}
+.lbl.sel{background:#b92f2f;border-color:#ff8a80}
+.lbl.sel::before{background:#fff}
+.hud{position:absolute;pointer-events:none;color:#dfe8e6;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
+.where{left:12px;top:12px;display:grid;gap:2px;background:rgba(10,16,18,.62);padding:8px 12px;border-radius:9px;text-shadow:none}
+.where b{font:600 15px "Inter Tight",Inter,system-ui,sans-serif;color:#fff}
+.scale{left:12px;bottom:12px;display:grid;gap:4px;background:rgba(10,16,18,.62);padding:9px 12px 8px;border-radius:9px;text-shadow:none}
+.bar{height:6px;border:2px solid #fff;border-top:0;width:100px;transition:width .15s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+.toggles{position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:end;gap:6px;max-width:calc(100% - 190px)}
+.tog{border:1px solid rgba(255,255,255,.2);background:rgba(10,16,18,.7);color:#dfe8e6;border-radius:999px;min-height:36px;padding:0 13px;font-size:13px;font-weight:500;cursor:pointer;backdrop-filter:blur(4px)}
+.tog[aria-pressed=true]{background:#eef4f2;color:#0b1011;border-color:#eef4f2}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#0b1011;font-size:13px;font-weight:600;padding:5px 9px;border-radius:6px;opacity:0;transition:opacity .12s;white-space:nowrap}
+.tour{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 32px));background:rgba(10,16,18,.82);color:#eef4f2;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;opacity:0;transition:opacity .35s;pointer-events:none}
+.tour.on{opacity:1}
+.tour b{color:#fff}
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tab{flex:1;border:0;background:none;min-height:46px;font-weight:600;font-size:15px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.pane{overflow-y:auto;padding:18px 18px 28px;flex:1;min-height:0}
+.pane[hidden]{display:none}
+.card h2{font:700 24px/1.1 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.tag{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:12px}
+.card p{margin:0 0 10px;font-size:15px}
+.card h3{font:600 13px Inter,system-ui,sans-serif;color:var(--mute);margin:14px 0 4px}
+.facts{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.facts td{border-top:1px solid var(--line);padding:6px 0;vertical-align:top}
+.facts td:first-child{color:var(--mute);padding-right:12px;width:44%}
+.facts td:last-child{font-variant-numeric:tabular-nums}
+.go{margin-top:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
+.groups{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.groups h4{font:600 13px Inter,system-ui,sans-serif;color:var(--mute);margin:12px 0 6px}
+.part{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:8px;min-height:40px;padding:4px 8px;cursor:pointer;font-size:15px}
+.part:hover{background:var(--soft)}
+.part[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--red)}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.2)}
+.part small{margin-left:auto;color:var(--mute);font-size:13px}
+.ctl{margin:4px 0 16px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--blue)}
+input[type=range]{width:100%;height:32px;accent-color:var(--red);cursor:pointer}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 16px}
+.presets .chip{min-height:36px;font-size:13px}
+.fig{position:relative;height:170px;border:1px solid var(--line);border-radius:8px;margin:6px 0 4px;background:var(--panel)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13px;color:var(--mute);margin:0 0 14px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.read div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:600 17px "Inter Tight",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.regime{font-size:15px;margin:0 0 6px;font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.nogl{position:absolute;inset:0;display:none;place-items:center;color:#fff;padding:24px;text-align:center}
+@media(max-width:860px){
+body{overflow:auto}
+.app{display:block;height:auto}
+.stage{height:62svh;min-height:380px}
+aside{border-left:0;border-top:1px solid var(--line)}
+.pane{overflow:visible}
+.views{margin-left:0}
+.toggles{max-width:calc(100% - 24px);top:12px;bottom:auto}
+.tour{max-width:calc(100% - 32px);top:auto;bottom:70px}
+}
+@media(max-width:520px){.chip kbd{display:none}.where{display:none}}
+@media(prefers-reduced-motion:reduce){.lbl,.tour,.bar{transition:none}}
+/* Embedded in the digital twin: stage and view buttons only */
+.embed body{overflow:hidden}
+.embed .app{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.embed header{padding:6px 8px;border-bottom:0;background:#0b1011}
+.embed header>div:first-child,.embed aside,.embed .where,.embed .chip kbd{display:none}
+.embed .views{margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}
+.embed .views::-webkit-scrollbar{display:none}
+.embed .chip{flex:0 0 auto;min-height:34px;padding:0 11px;font-size:13px;background:#121a1b;color:#e6eeec;border-color:#253234}
+.embed .chip[aria-pressed=true]{background:#e6eeec;color:#0b1011;border-color:#e6eeec}
+.embed .stage{height:auto;min-height:0}
+.embed .toggles,.embed #exT{display:none}
+.embed .scale{left:8px;bottom:8px;padding:6px 9px}
+.embed .tour{bottom:56px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div>
+<h1>The Wallraff 2004 circuit QED chip</h1>
+<p class="sub">Strong coupling of a single photon to a superconducting qubit, Nature 431, 162 (2004). True-scale model built from Fig. 1 and the text.</p>
+</div>
+<nav class="views" id="views" aria-label="Views"></nav>
+</header>
+<main class="stage" id="stage">
+<div class="labels" id="labels"></div>
+<div class="hud where"><b id="whereT">Whole chip</b><span id="whereS">Drag to orbit, scroll to zoom, double-click to dive in</span></div>
+<div class="hud scale"><div class="bar" id="bar"></div><span id="barT">1 mm</span><span id="exT"></span></div>
+<div class="tour" id="tour"></div>
+<div class="toggles" id="toggles"></div>
+<div class="tip" id="tip"></div>
+<div class="nogl" id="nogl">This model needs WebGL, which this browser has turned off.</div>
+</main>
+<aside>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="tabParts" aria-selected="true">Parts</button>
+<button class="tab" role="tab" id="tabPhys" aria-selected="false">Physics</button>
+</div>
+<section class="pane" id="paneParts">
+<div class="card" id="card"></div>
+<div class="groups" id="groups"></div>
+</section>
+<section class="pane" id="panePhys" hidden>
+<p class="regime" id="regime"></p>
+<div class="presets" id="presets"></div>
+<div class="ctl"><label for="ng"><span>Gate charge n<sub>g</sub></span> <output id="ngO"></output></label><input type="range" id="ng" min="0" max="2" step="0.0005"></div>
+<div class="ctl"><label for="phi"><span>Flux bias Φ<sub>b</sub> = Φ/Φ<sub>0</sub></span> <output id="phiO"></output></label><input type="range" id="phi" min="-0.5" max="0.5" step="0.0001"></div>
+<div class="read" id="read"></div>
+<div class="fig"><canvas id="pT"></canvas></div>
+<p class="cap">Resonator transmission T² against probe frequency ν<sub>RF</sub> − ν<sub>r</sub> (MHz). Dashed: empty resonator. At Δ = 0 the line splits by 2g/2π = 11.6 MHz (Fig. 4b).</p>
+<div class="fig"><canvas id="pA"></canvas></div>
+<p class="cap">Qubit frequency ν<sub>a</sub> = √[(4E<sub>C</sub>(1 − n<sub>g</sub>))² + (E<sub>J,max</sub> cos πΦ<sub>b</sub>)²]/h against n<sub>g</sub>, with ν<sub>r</sub> dashed (Figs 2d, 3a).</p>
+<p class="note">Parameters from the paper: E<sub>C</sub>/h = 5.2 GHz, E<sub>J,max</sub>/h = 8.0 GHz, ν<sub>r</sub> = 6.044 GHz, g/2π = 5.8 MHz, κ/2π = 0.8 MHz, γ/2π = 0.7 MHz. Transmission is the weak-probe linear response of the Jaynes–Cummings model, a simplified version of the paper's calculation. The 3D probe tone dims as T² at ν<sub>r</sub> drops.</p>
+</section>
+</aside>
+</div>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const EMBED=document.documentElement.classList.contains('embed');
+const PI=Math.PI,D2R=PI/180;
+/* ---------- device numbers (µm) ---------- */
+const L_RES=24000,CW=10000,CH=3000,T_SI=400,T_NB=0.2,T_AL1=0.02,T_AL2=0.04;
+const XC=3060,LF=106,PITCH=205,RB=PITCH/2,RC=50,GX=[-1410,590];
+const EC=5.2,EJM=8.0,NUR=6.044,G=5.8,KAP=0.8,GAM=0.7;
+const PHI_RES=Math.acos(NUR/EJM)/PI;
+const horiz=2*(XC+GX[0]-RC)+2*(GX[1]-RC);
+const Glen=(L_RES-horiz)/2;
+const H=(Glen+8*RB+2*RC-PI*RC-4*PI*RB)/8;
+
+/* ---------- parts ---------- */
+const PARTS={
+substrate:{n:'Silicon chip',g:'Chip',c:'#2f5d52',v:'chip',tag:'Substrate, oxidized Si',fig:'Fig. 1a',
+what:'A 10 × 3 mm² oxidized silicon die. Everything else is a thin film patterned on top of it.',
+does:'Low-loss dielectric that holds the microwave field. Its permittivity sets the wave speed along the waveguide and so, with the length l, the resonance frequency.',
+f:[['Size','10 × 3 mm²'],['Surface','thermally oxidized'],['Thickness','not given (drawn 0.4 mm)']]},
+ground:{n:'Ground planes',g:'Chip',c:'#b9ae95',v:'chip',tag:'Niobium film, optical lithography',fig:'Fig. 1a',
+what:'Superconducting niobium covering the chip on both sides of the waveguide, out to the chip edges.',
+does:'Return conductor of the coplanar waveguide. The cavity field sits in the 5 µm gaps between these planes and the centre conductor. The qubit reservoir overlaps the lower plane.',
+f:[['Material','Nb, superconducting below ≈ 9 K'],['Gap to centre strip','5 µm'],['Film thickness','not given (drawn 0.2 µm)']]},
+resonator:{n:'Resonator',g:'Cavity',c:'#d8c9a6',v:'meander',tag:'Coplanar waveguide cavity, full-wave mode',fig:'Fig. 1a',
+what:'A 10 µm niobium centre strip, meandered to fit l = 24 mm on the chip and cut at each end by a finger capacitor.',
+does:'The cavity. Near its full-wave (l = λ) resonance it is an LC oscillator, H_r = ħω_r(a†a + ½). The tiny cross-section gives a mode volume of about 10⁻⁶ λ³, so the vacuum alone gives V_rms ≈ 1 µV and E_rms ≈ 0.2 V/m in the gap, about 100 times the field of the 3D cavities of atomic cavity QED.',
+f:[['Length l','24 mm'],['ν_r','6.044 GHz'],['Impedance Z','50 Ω'],['Width / gap','10 µm / 5 µm'],['Loaded Q','≈ 10⁴ (Fig. 2b)'],['κ/2π','0.8 MHz (Fig. 4a)'],['Internal Q','≈ 10⁶'],['Thermal photons','n < 0.06 at T < 100 mK']]},
+cin:{n:'Input capacitor C_in',g:'Cavity',c:'#e0a43a',v:'cap',tag:'Interdigitated finger gap',fig:'Fig. 1b',
+what:'A break in the centre strip shaped as two interlocking fingers, about 100 µm long.',
+does:'Lets the probe tone into the cavity. Finger length and spacing set the coupling and so the loaded Q: photons leak out through C_in and C_out at κ = ω_r/Q, the main loss. The d.c. gate voltage V_g also arrives through this port.',
+f:[['Finger overlap','≈ 100 µm (Fig. 1b scale bar)'],['Sets','coupled Q and κ'],['Photon lifetime','T_r = 1/κ > 100 ns at Q ≈ 10⁴']]},
+cout:{n:'Output capacitor C_out',g:'Cavity',c:'#e0a43a',v:'capR',tag:'Interdigitated finger gap',fig:'Fig. 1b',
+what:'Same finger capacitor at the far end of the resonator.',
+does:'Lets the transmitted signal leave toward the circulator, HEMT amplifier and mixer that measure amplitude T and phase φ.',
+f:[['Finger overlap','≈ 100 µm'],['Leads to','circulator (100 mK), amplifier (1 K)']]},
+feedIn:{n:'Input line and pad',g:'Cavity',c:'#9c8f72',v:'launch',tag:'50 Ω feed line',fig:'Fig. 1a',
+what:'A coplanar line fanning out from C_in to a wide pad at the chip edge, keeping the width-to-gap ratio, and so 50 Ω, constant.',
+does:'Brings the probe tone ω_RF in from coax, combined with the gate voltage V_g in a bias tee. Attenuators on the way in block thermal noise.',
+f:[['Pad width','≈ 0.5 mm (from Fig. 1a)'],['Taper','keeps Z = 50 Ω']]},
+feedOut:{n:'Output line and pad',g:'Cavity',c:'#9c8f72',v:'launchR',tag:'50 Ω feed line',fig:'Fig. 1a',
+what:'The mirror-image line from C_out to the right edge.',
+does:'Carries the transmitted microwave to the read-out chain: circulator, HEMT amplifier at 1 K, then a mixer at room temperature.',
+f:[['Pad width','≈ 0.5 mm'],['Read-out','T and φ of transmitted beam']]},
+island:{n:'Island',g:'Cooper pair box',c:'#7393e6',v:'qubit',tag:'Aluminium, e-beam lithography',fig:'Fig. 1c',
+what:'A long, thin Al strip (about 6 × 0.2 µm from Fig. 1c) parallel to the centre strip, about 1 µm from its edge, at the resonator midpoint.',
+does:'Holds the excess Cooper pairs. Its total capacitance C_Σ sets E_C = e²/2C_Σ, and the gate charge n_g = V_g C_g*/e sets E_el = 4E_C(1 − n_g). It sits at a voltage antinode of the full-wave mode, where coupling is strongest.',
+f:[['E_C / h','5.2 GHz'],['Position','field antinode, l/2'],['n_g','set by V_g on the input port']]},
+reservoir:{n:'Reservoir',g:'Cooper pair box',c:'#5878c9',v:'qubit',tag:'Aluminium, double-angle evaporation',fig:'Fig. 1c',
+what:'A much larger Al electrode, half in the gap and half lying on the ground plane.',
+does:'Supplies the Cooper pairs that tunnel on and off the island. It is coupled to the ground plane it overlaps.',
+f:[['Size','≈ 10 × 5 µm (Fig. 1c)'],['Overlaps','lower Nb ground plane']]},
+junction:{n:'Josephson junctions',g:'Cooper pair box',c:'#ff8f6b',v:'junction',tag:'Al / AlOx / Al tunnel junctions, ×2',fig:'Fig. 1c',
+what:'Two submicrometre tunnel junctions where fingers from the reservoir overlap the island. Made by double-angle evaporation: two Al layers with an oxide barrier between.',
+does:'The non-linear element. Cooper-pair tunnelling couples charge states n and n + 2 and opens a gap E_J at n_g = 1, so the box becomes a two-level artificial atom, H_a = −(E_el σ_x + E_J σ_z)/2.',
+f:[['E_J,max / h','8.0 GHz'],['E_J,max','hΔ_Al / 8e²R_J'],['Junction size','submicrometre']]},
+loop:{n:'Flux loop',g:'Cooper pair box',c:'#f2c14e',v:'qubit',tag:'Split junction, a dc SQUID',fig:'Fig. 2a',
+what:'The loop closed by the island, both junctions and the reservoir.',
+does:'Flux from an external coil tunes E_J = E_J,max cos(πΦ_b) in situ, periodic in one flux quantum. This is the knob that tunes the qubit into resonance (Φ_b ≈ 0.23 at n_g = 1 from the paper’s numbers).',
+f:[['Area','≈ 2.4 × 1.3 µm (Fig. 1c)'],['Period','Φ_0 = h/2e'],['Tunes','E_J, so ν_a']]},
+cg:{n:'Coupling capacitance C_g',g:'Cooper pair box',c:'#e06666',v:'qubit',tag:'Island to centre strip',fig:'Fig. 2a',
+what:'The capacitance across the ≈ 1 µm space between the island and the centre conductor.',
+does:'Sets the dipole coupling ħg = eV_rms C_g/C_Σ. Measured g/2π = 5.8 MHz is larger than κ/2π = 0.8 MHz and γ/2π = 0.7 MHz, which is the strong-coupling condition g > [γ, κ].',
+f:[['g/2π','5.8 MHz'],['Vacuum Rabi 2g/2π','11.6 MHz'],['Dipole vs alkali atom','≈ 10⁴ larger']]},
+marks:{n:'Alignment marks',g:'Context',c:'#5d8f84',v:'cap',tag:'Square openings in the ground plane',fig:'Fig. 1a, b',
+what:'Small squares cut in the niobium around each capacitor and around the qubit site.',
+does:'Most likely registration marks for aligning the e-beam qubit step to the optically patterned resonator. The paper does not say.',
+f:[['Size','≈ 10 µm'],['Spacing','≈ 110 µm square (Fig. 1b)']]},
+label:{n:'Notches and sample label',g:'Context',c:'#8aa39b',v:'labelV',tag:'Orientation aids',fig:'Fig. 1a',
+what:'Notches on both long edges line up with the two capacitors and the qubit site. "002" identifies the sample.',
+does:'Help find the hidden features under an optical microscope or when mounting. Not discussed in the paper.',
+f:[['Notch positions','x of C_in, qubit, C_out']]},
+coil:{n:'Flux-bias coil',g:'Context',c:'#c07a43',v:'coilV',tag:'Off-chip, drawn schematically',fig:'Fig. 2a',
+what:'An external coil under the sample. Its size and position are not given, so it is only indicated here.',
+does:'Makes a uniform field threading the box loop, setting Φ_b. Turn on Flux bias to see it and the flux through the loop.',
+f:[['Controls','Φ_b and so E_J']]}
+};
+const GROUPS=['Cavity','Cooper pair box','Chip','Context'];
+
+/* ---------- views ---------- */
+const VIEWS={
+chip:{n:'Whole chip',f:'Fig. 1a',t:[0,-120,0],w:11400,az:-90,el:52,k:'1',tour:'<b>The chip.</b> A 10 × 3 mm² silicon die with a niobium coplanar waveguide. The meander is the 24 mm resonator; the two finger capacitors set its ends.'},
+launch:{n:'Input line',f:'Fig. 1a',t:[-4250,0,0],w:2300,az:-58,el:38,k:'2',tour:'<b>Input port.</b> The feed line tapers from a 0.5 mm pad to the 10 µm line while keeping 50 Ω. Probe tone and gate voltage come in here.'},
+cap:{n:'Capacitor',f:'Fig. 1b',t:[-3060,0,0],w:170,az:-90,el:72,k:'3',tour:'<b>Coupling capacitor C<sub>in</sub>.</b> Two interlocking fingers in the centre strip, ≈ 100 µm long. Their size sets how fast photons leak: κ = ω<sub>r</sub>/Q.'},
+meander:{n:'Meander',f:'Fig. 1a',t:[-1000,-350,0],w:3300,az:-122,el:30,k:'4',tour:'<b>The resonator.</b> Full-wave mode, l = λ: voltage antinodes at both ends and at the middle, nodes at l/4 and 3l/4. Watch the standing wave.'},
+qubit:{n:'Cooper pair box',f:'Fig. 1c',t:[0,-8,0],w:21,az:-90,el:62,k:'5',tour:'<b>The Cooper pair box</b> sits in the 5 µm gap at the resonator midpoint, an antinode. Thin island on top, reservoir below overlapping the ground plane.'},
+junction:{n:'Junction',f:'Fig. 1c',t:[1.2,-6,0],w:2.6,az:-62,el:34,k:'6',tour:'<b>A Josephson junction.</b> A finger from the reservoir overlaps the island with a thin oxide in between. Two of them make the flux-tunable loop.'},
+capR:{n:'Output capacitor',t:[3060,0,0],w:170,az:-90,el:72},
+launchR:{n:'Output line',t:[4250,0,0],w:2300,az:-122,el:38},
+labelV:{n:'Sample label',t:[3700,-1050,0],w:1500,az:-90,el:60},
+coilV:{n:'Flux-bias coil',t:[0,0,-1200],w:14000,az:-75,el:12}
+};
+const VIEW_KEYS=['chip','launch','cap','meander','qubit','junction'];
+
+/* ---------- UI build ---------- */
+$('views').innerHTML=VIEW_KEYS.map(k=>`<button class="chip" id="v-${k}" data-v="${k}" aria-pressed="false">${VIEWS[k].n}<kbd>${VIEWS[k].k}</kbd></button>`).join('')+`<button class="chip" id="v-tour" aria-pressed="false">Tour</button>`;
+const TOG=[['labels','Labels',true],['wave','Standing wave',true],['probe','Probe tone',false],['flux','Flux bias',false],['truez','True heights',false]];
+const S={labels:true,wave:true,probe:false,flux:false,truez:false,sel:null,ng:1,phi:PHI_RES};
+$('toggles').innerHTML=TOG.map(([k,n])=>`<button class="tog" id="t-${k}" data-t="${k}" aria-pressed="${S[k]}">${n}</button>`).join('');
+$('groups').innerHTML=GROUPS.map(g=>`<h4>${g}</h4>`+Object.entries(PARTS).filter(([,p])=>p.g===g).map(([id,p])=>`<button class="part" id="p-${id}" data-id="${id}"><span class="sw" style="background:${p.c}"></span><span>${fmt(p.n)}</span><small>${p.fig}</small></button>`).join('')).join('');
+function fmt(s){return s.replace(/_([A-Za-z0-9Σ,]+)/g,'<sub>$1</sub>')}
+
+const stage=$('stage');
+let ok=true;
+try{const c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){ok=false}
+if(!ok||!window.THREE){$('nogl').style.display='grid';throw new Error('WebGL unavailable')}
+
+/* ---------- three setup ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,logarithmicDepthBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.66;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(35,1,0.01,1e6);
+camera.up.set(0,0,1);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.09;controls.screenSpacePanning=false;
+controls.minDistance=0.6;controls.maxDistance=45000;controls.maxPolarAngle=PI*0.78;controls.zoomSpeed=1.15;controls.rotateSpeed=0.7;
+scene.add(new THREE.HemisphereLight(0xdfeeff,0x1a2224,0.15));
+const key=new THREE.DirectionalLight(0xfff6e8,1.0);key.position.set(-0.6,-1,1.4);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fc4ff,0.5);rim.position.set(1,1.2,0.6);scene.add(rim);
+
+const M=(c,mt,ro,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:mt,roughness:ro},o));
+const MAT={
+substrate:M(0x174a3e,0.0,0.62,{envMapIntensity:0.16}),
+side:M(0x172224,0.1,0.75,{envMapIntensity:0.14}),
+ground:M(0x7d7563,0.8,0.42,{envMapIntensity:0.25}),
+resonator:M(0x8a8169,0.8,0.36,{envMapIntensity:0.27}),
+feedIn:M(0x7d7563,0.8,0.42,{envMapIntensity:0.25}),
+feedOut:M(0x7d7563,0.8,0.42,{envMapIntensity:0.25}),
+island:M(0x3f63c9,0.15,0.45,{envMapIntensity:0.18}),
+reservoir:M(0x3557b5,0.15,0.5,{envMapIntensity:0.18}),
+rim:M(0x7f9cf0,0.15,0.45,{envMapIntensity:0.18}),
+junction:M(0x6585e6,0.15,0.42,{envMapIntensity:0.18}),
+oxide:M(0xff8f6b,0.1,0.5,{emissive:0xff6a3d,emissiveIntensity:0.6}),
+coil:M(0xb86a35,0.8,0.4,{envMapIntensity:0.23})
+};
+const pickables=[];
+function addPick(o,id,hidden){o.userData.id=id;o.userData.pickHidden=!!hidden;pickables.push(o);return o}
+
+/* ---------- path ---------- */
+const P=[];
+const ln=(x,y)=>P.push({x,y});
+const arc=(cx,cy,r,a0,a1)=>{const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/(PI/72)));for(let i=1;i<=n;i++){const a=a0+(a1-a0)*i/n;P.push({x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)})}};
+function group(x0){
+ln(x0-RC,0);arc(x0-RC,-RC,RC,PI/2,0);ln(x0,-H+RB);arc(x0+RB,-H+RB,RB,PI,2*PI);
+ln(x0+PITCH,H-RB);arc(x0+PITCH+RB,H-RB,RB,PI,0);ln(x0+2*PITCH,-H+RB);arc(x0+2*PITCH+RB,-H+RB,RB,PI,2*PI);
+ln(x0+3*PITCH,H-RB);arc(x0+3*PITCH+RB,H-RB,RB,PI,0);ln(x0+4*PITCH,RC);arc(x0+4*PITCH+RC,RC,RC,PI,1.5*PI);
+}
+const xFL=-XC-LF/2-1,xTL=-XC-LF/2+1,xFR=-XC+LF/2-1,xRL=-XC+LF/2+1;
+P.push({x:-5000,y:0});[-4400,-3450,xFL,xTL,-XC,xFR,xRL].forEach(x=>ln(x,0));
+group(GX[0]);ln(0,0);group(GX[1]);
+[-xRL,-xFR,XC,-xTL,-xFL,3450,4400,5000].forEach(x=>ln(x,0));
+const S_=[0];for(let i=1;i<P.length;i++)S_.push(S_[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));
+const STOT=S_[S_.length-1];
+const iX=x=>P.findIndex(p=>Math.abs(p.x-x)<1e-6&&Math.abs(p.y)<1e-6);
+const sL=S_[iX(-XC)],sR=S_[iX(XC)];
+const lRes=sR-sL;
+function halfW(s){const d=Math.min(s,STOT-s);if(d<=600)return[250,500];if(d<1550){const u=(d-600)/950;return[250+(5-250)*u,500+(10-500)*u]}return[5,10]}
+function normals(){return P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];const L=Math.hypot(b.x-a.x,b.y-a.y);return{x:-(b.y-a.y)/L,y:(b.x-a.x)/L}})}
+const N=normals();
+const off=(i,d)=>new THREE.Vector2(P[i].x+N[i].x*d,P[i].y+N[i].y*d);
+function pointAt(s){let lo=0,hi=S_.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S_[m]<=s)lo=m;else hi=m}const u=(s-S_[lo])/((S_[hi]-S_[lo])||1);return{x:P[lo].x+(P[hi].x-P[lo].x)*u,y:P[lo].y+(P[hi].y-P[lo].y)*u}}
+
+/* ---------- films ---------- */
+const V=(x,y)=>new THREE.Vector2(x,y);
+function extr(pts,holes){const sh=new THREE.Shape(pts);(holes||[]).forEach(h=>sh.holes.push(new THREE.Path(h)));return new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false,curveSegments:1})}
+const sq=(x,y,a)=>[V(x-a,y-a),V(x+a,y-a),V(x+a,y+a),V(x-a,y+a)];
+const MARKS=[];[-XC,0,XC].forEach(x=>[-55,55].forEach(dx=>[-54,54].forEach(y=>MARKS.push([x+dx,y]))));
+function edge(y,dir){const pts=[];const xs=[XC,0,-XC];pts.push(V(5000*dir,y));(dir>0?xs:xs.slice().reverse()).forEach(x=>{const s=dir;pts.push(V(x+60*s,y),V(x+60*s,y-100*Math.sign(y)),V(x-60*s,y-100*Math.sign(y)),V(x-60*s,y))});pts.push(V(-5000*dir,y));return pts}
+const nb=[],al=[];
+{
+const top=P.map((p,i)=>off(i,halfW(S_[i])[1]));top.push(...edge(1500,1));
+const bot=P.map((p,i)=>off(i,-halfW(S_[i])[1]));bot.push(...edge(-1500,1));
+const hT=MARKS.filter(m=>m[1]>0).map(m=>sq(m[0],m[1],5)),hB=MARKS.filter(m=>m[1]<0).map(m=>sq(m[0],m[1],5));
+[[top,hT],[bot,hB]].forEach(([pts,h])=>{const m=new THREE.Mesh(extr(pts,h),MAT.ground);nb.push(m);addPick(m,'ground')});
+const fin=[V(-5000,250),V(-4400,250),V(-3450,5),V(xFR,5),V(xFR,1),V(xFL,1),V(xFL,-5),V(-3450,-5),V(-4400,-250),V(-5000,-250)];
+const fout=fin.map(v=>V(-v.x,-v.y));
+const iFL=iX(xRL),iTR=iX(-xTL),iTL=iX(xTL),iFR=iX(-xRL);
+const res=[V(xTL,-5),V(xTL,-1),V(xRL,-1)];
+for(let i=iFL;i<=iTR;i++)res.push(off(i,5));
+res.push(V(-xTL,1),V(-xRL,1));
+for(let i=iFR;i>iTL;i--)res.push(off(i,-5));
+[[fin,'feedIn'],[fout,'feedOut'],[res,'resonator']].forEach(([pts,id])=>{const m=new THREE.Mesh(extr(pts),MAT[id]);nb.push(m);addPick(m,id)});
+}
+nb.forEach(m=>scene.add(m));
+const sub=new THREE.Mesh(new THREE.BoxGeometry(CW,CH,T_SI),[MAT.side,MAT.side,MAT.side,MAT.side,MAT.substrate,MAT.side]);
+sub.position.z=-T_SI/2;scene.add(addPick(sub,'substrate'));
+
+/* label 002 */
+{
+const c=document.createElement('canvas');c.width=512;c.height=230;const x=c.getContext('2d');
+x.font='700 200px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#3d6b60';x.fillStyle='#24453d';
+x.fillText('002',256,120);x.strokeText('002',256,120);
+const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+var tag=new THREE.Mesh(new THREE.PlaneGeometry(560,250),new THREE.MeshStandardMaterial({map:t,transparent:true,metalness:0.2,roughness:0.6}));
+tag.position.set(3850,-900,0);scene.add(addPick(tag,'label'));
+}
+/* soft shadow under chip */
+{
+const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
+const s=new THREE.Mesh(new THREE.PlaneGeometry(17000,8000),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.position.z=-T_SI-2600;scene.add(s);
+}
+
+/* ---------- Cooper pair box ---------- */
+const JX=[-1.2,1.2];
+function rect(x0,x1,y0,y1){return[V(x0,y0),V(x1,y0),V(x1,y1),V(x0,y1)]}
+const CPB=[];// {mesh, z0:[nb, al1, al2 counts], t}
+function al_(pts,mat,id,z0,t){const m=new THREE.Mesh(extr(pts),mat);CPB.push({m,z0,t});scene.add(m);if(id)addPick(m,id);return m}
+al_(rect(-3.1,3.1,-6.0,-5.8),MAT.island,'island',[0,0],T_AL1);
+al_(rect(-5.2,5.2,-7.3,-7.1),MAT.rim,'reservoir',[0,0],T_AL1);
+al_(rect(-5.2,5.2,-10,-7.3),MAT.reservoir,'reservoir',[0,0],T_AL1+T_AL2);
+al_(rect(-5.2,5.2,-12.5,-10),MAT.reservoir,'reservoir',[1,0],T_AL1+T_AL2);
+al_(rect(-5.2,5.2,-10,-9.94),MAT.reservoir,'reservoir',[0,0],T_NB+T_AL1+T_AL2);
+JX.forEach(x=>{
+al_([V(x-0.1,-6.0),V(x+0.1,-6.0),V(x+0.1,-6.7),V(x+0.42,-7.32),V(x-0.42,-7.32),V(x-0.1,-6.7)],MAT.junction,'junction',[0,0],T_AL2);
+al_(rect(x-0.13,x+0.13,-6.03,-5.77),MAT.oxide,'junction',[0,1],0.004);
+al_(rect(x-0.1,x+0.1,-6.0,-5.78),MAT.junction,'junction',[0,1,0.004],T_AL2);
+});
+/* overlays: halos & pick zones */
+const HALO={};
+const haloMat=()=>new THREE.MeshBasicMaterial({color:0xff5a4f,transparent:true,opacity:0.35,depthWrite:false,side:THREE.DoubleSide});
+function halo(id,geo,pos,pickHidden){const m=new THREE.Mesh(geo,haloMat());m.position.set(...pos);m.visible=false;m.renderOrder=5;scene.add(m);(HALO[id]=HALO[id]||[]).push(m);if(pickHidden!==false)addPick(m,id,true);return m}
+halo('cin',new THREE.BoxGeometry(LF+14,14,1),[-XC,0,0]);
+halo('cout',new THREE.BoxGeometry(LF+14,14,1),[XC,0,0]);
+MARKS.forEach(m=>halo('marks',new THREE.RingGeometry(7.5,10.5,4,1,PI/4),[m[0],m[1],0],false));
+halo('loop',new THREE.PlaneGeometry(2.2,1.25),[0,-6.65,0]);
+halo('cg',new THREE.PlaneGeometry(6.2,0.8),[0,-5.4,0]);
+[XC,0,-XC].forEach(x=>[1,-1].forEach(s=>halo('label',new THREE.PlaneGeometry(130,110),[x,s*1450,0],false)));
+const loopFill=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.25),new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:0.22,depthWrite:false}));loopFill.position.set(0,-6.65,0);scene.add(loopFill);
+
+/* ---------- arrows ---------- */
+function arrowGeo(){const g1=new THREE.CylinderGeometry(0.05,0.05,0.72,10);g1.translate(0,-0.14,0);const g2=new THREE.ConeGeometry(0.14,0.28,14);g2.translate(0,0.36,0);return[g1,g2]}
+const AG=arrowGeo();
+function arrow(color){const g=new THREE.Group();const m=new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity:0.9});AG.forEach(geo=>g.add(new THREE.Mesh(geo,m)));scene.add(g);return g}
+const EF=[];
+[-13,-10,-7,7,10,13].forEach(x=>EF.push({g:arrow(0xffb347),x,y:-7.5,s:-1}));
+[-12,-8,-4,0,4,8,12].forEach(x=>EF.push({g:arrow(0xffb347),x,y:7.5,s:1}));
+const FX=[-0.55,0,0.55].map(x=>{const g=arrow(0xf2c14e);g.position.set(x,-6.65,0);g.rotation.x=PI/2;return g});
+const coil=new THREE.Group();
+for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(2700,46,10,120),MAT.coil);t.position.z=-T_SI-500-k*120;coil.add(t)}
+const cbig=[];for(let k=0;k<5;k++){const g=arrow(0xf2c14e);g.rotation.x=PI/2;g.scale.set(900,1400,900);g.position.set((k-2)*900,0,-T_SI-700);coil.add(g);cbig.push(g)}
+coil.visible=false;scene.add(addPick(coil,'coil'));coil.children.forEach(c=>addPick(c,'coil'));
+
+/* ---------- standing wave ribbon ---------- */
+const NR=1600;
+const rib=new THREE.BufferGeometry();
+const rp=new Float32Array(NR*2*3),rc=new Float32Array(NR*2*3),RXY=[];
+for(let i=0;i<NR;i++){const s=i/(NR-1)*lRes;RXY.push(Object.assign(pointAt(sL+s),{v:Math.cos(2*PI*s/lRes)}))}
+const idx=[];for(let i=0;i<NR-1;i++){const a=2*i;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+rib.setIndex(idx);rib.setAttribute('position',new THREE.BufferAttribute(rp,3));rib.setAttribute('color',new THREE.BufferAttribute(rc,3));
+const ribbon=new THREE.Mesh(rib,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false}));
+ribbon.frustumCulled=false;ribbon.renderOrder=4;scene.add(ribbon);
+const baseG=new THREE.BufferGeometry();const bp=new Float32Array(NR*3);baseG.setAttribute('position',new THREE.BufferAttribute(bp,3));
+const base=new THREE.Line(baseG,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.35}));base.frustumCulled=false;scene.add(base);
+const CP=new THREE.Color(0xff6b4a),CM=new THREE.Color(0x4aa8ff);
+
+/* probe tone sprites */
+const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,200,120,.9)');g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const SPR=[];for(let i=0;i<16;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.userData.out=i>=8;sp.userData.ph=(i%8)/8;scene.add(sp);SPR.push(sp)}
+
+/* ---------- labels ---------- */
+const LB=[
+['feedIn','Input port',[-4700,0],2200,1e9,3],['feedOut','Output port',[4700,0],2200,1e9,3],
+['cin','C_in',[-XC,0],2200,1e9,5],['cout','C_out',[XC,0],2200,1e9,5],
+['resonator','Resonator, l = 24 mm',[-1102,H],2200,1e9,4],['island','Cooper pair box',[0,-7],2200,1e9,6,'q'],
+['ground','Ground plane (Nb)',[-2400,850],2200,1e9,2],['substrate','Si chip, 10 × 3 mm²',[-4500,-1300],2200,1e9,1],['label','Sample 002',[3850,-1050],2200,1e9,1],
+['cin','Finger capacitor C_in',[-XC,3],40,2200,6],['cout','Finger capacitor C_out',[XC,3],40,2200,6],
+['marks','Alignment mark',[-XC+55,54],40,1200,3],['marks','Alignment mark',[XC-55,-54],40,1200,3],
+['feedIn','Feed line',[-3280,0],40,1600,4],['feedOut','Feed line',[3280,0],40,1600,4],['resonator','Centre strip, 10 µm',[-2860,0],40,1600,4],['resonator','Centre strip',[2860,0],40,1600,4],
+['ground','Ground plane',[-3000,-80],40,1600,2],['island','Qubit site',[0,-8],60,2200,6,'q'],['marks','Alignment mark',[55,-54],60,1200,3],
+['island','Island',[-2.6,-5.9],0,60,6,'q'],['reservoir','Reservoir',[-3.5,-11],0,60,5,'q'],['junction','Junction',[-1.2,-5.9],0,60,7,'q'],['junction','Junction',[1.2,-5.9],0,60,7,'q'],
+['loop','Loop, flux Φ',[0,-6.65],0,40,6,'q'],['cg','C_g',[2.6,-5.4],0,60,6,'q'],['resonator','Centre conductor',[-9,1],0,60,5],['ground','Ground plane',[-9.5,-13.2],0,60,4],['substrate','Si, gap 5 µm',[-11,-8.6],0,60,3],
+['ground','Ground plane',[-8,11],0,60,3]
+];
+const LBE=LB.map(([id,t,p,dmin,dmax,pr,q],i)=>{const e=document.createElement('div');e.className='lbl'+(q?' q':'');e.innerHTML=fmt(t);e.dataset.id=id;$('labels').appendChild(e);return{e,id,p:new THREE.Vector3(p[0],p[1],0),dmin,dmax,pr,w:0,h:0}});
+$('labels').addEventListener('click',e=>{const l=e.target.closest('.lbl');if(l)focus(l.dataset.id)});
+
+/* ---------- camera flight (van Wijk–Nuij) ---------- */
+const tmp=new THREE.Vector3();
+let fly=null;
+function viewDist(w){const a=Math.min(camera.aspect,1.8);return w/(2*Math.tan(camera.fov*D2R/2)*a)}
+function sph(){const d=tmp.copy(camera.position).sub(controls.target);const r=d.length();return{r,az:Math.atan2(d.y,d.x),el:Math.asin(d.z/r)}}
+function flyTo(vk,instant){
+const v=VIEWS[vk];if(!v)return;
+const c0=controls.target.clone(),c1=new THREE.Vector3(...v.t);const s0=sph();const r1=viewDist(v.w);
+const az1=v.az*D2R,el1=v.el*D2R;let daz=az1-s0.az;daz=((daz+PI)%(2*PI)+2*PI)%(2*PI)-PI;
+const u1=c0.distanceTo(c1),w0=s0.r,w1=r1,rho=1.35;
+let path,Sl;
+if(u1<1e-6*Math.max(w0,w1)){const k=Math.sign(w1-w0)||1;Sl=Math.abs(Math.log(w1/w0))/rho;path=s=>[0,w0*Math.exp(k*rho*s)]}
+else{const b=i=>{const wi=i?w1:w0;return(w1*w1-w0*w0+(i?-1:1)*rho**4*u1*u1)/(2*wi*rho*rho*u1)};const r=i=>Math.log(-b(i)+Math.sqrt(b(i)**2+1));const r0=r(0),r1_=r(1);Sl=(r1_-r0)/rho;
+path=s=>[w0/(rho*rho)*Math.cosh(r0)*Math.tanh(rho*s+r0)-w0/(rho*rho)*Math.sinh(r0),w0*Math.cosh(r0)/Math.cosh(rho*s+r0)]}
+const dur=(instant||matchMedia('(prefers-reduced-motion: reduce)').matches)?1:Math.min(2800,Math.max(900,Sl*420));
+fly={t0:performance.now(),dur,c0,c1,u1,path,Sl,az0:s0.az,daz,el0:s0.el,el1};
+controls.enabled=false;
+setView(vk);
+}
+function stepFly(now){
+if(!fly)return;let t=Math.min(1,(now-fly.t0)/fly.dur);const e=t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+const [u,w]=fly.path(e*fly.Sl);const f=fly.u1?u/fly.u1:0;
+controls.target.lerpVectors(fly.c0,fly.c1,Math.min(1,Math.max(0,f)));
+const az=fly.az0+fly.daz*e,el=fly.el0+(fly.el1-fly.el0)*e;
+camera.position.set(Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)).multiplyScalar(w).add(controls.target);
+if(t>=1){fly=null;controls.enabled=true}
+}
+let curView='chip';
+function setView(k){curView=k;VIEW_KEYS.forEach(v=>$('v-'+v).setAttribute('aria-pressed',v===k));const v=VIEWS[k];$('whereT').textContent=v.n+(v.f?' ('+v.f+')':'')}
+
+/* ---------- selection ---------- */
+function card(id){
+if(!id){$('card').innerHTML=`<h2>Explore the device</h2><span class="tag">Yale, 2004: a Cooper pair box in a coplanar resonator</span><p>A superconducting two-level system is placed in the gap of a niobium transmission-line resonator, at an antinode of its full-wave mode. Because the "atom" has a huge dipole and the 1D cavity a tiny mode volume, a single photon couples at g/2π = 5.8 MHz, faster than both decay rates: the strong-coupling regime.</p><p>Click any part on the model, a label or the list below. Double-click the model to dive toward a point; keys 1–6 jump between views. The model is at true scale: from the 10 mm chip to the 0.2 µm junction is a zoom of about 50 000.</p><table class="facts"><tr><td>Resonator</td><td>ν<sub>r</sub> = 6.044 GHz, l = 24 mm</td></tr><tr><td>Qubit</td><td>E<sub>J,max</sub>/h = 8.0 GHz, E<sub>C</sub>/h = 5.2 GHz</td></tr><tr><td>Rates /2π</td><td>g 5.8, κ 0.8, γ 0.7 MHz</td></tr><tr><td>Temperature</td><td>T &lt; 100 mK</td></tr></table>`;return}
+const p=PARTS[id];
+$('card').innerHTML=`<h2>${fmt(p.n)}</h2><span class="tag">${p.tag}. ${p.fig}</span><h3>What it is</h3><p>${fmt(p.what)}</p><h3>What it does</h3><p>${fmt(p.does)}</p><table class="facts">${p.f.map(r=>`<tr><td>${fmt(r[0])}</td><td>${fmt(r[1])}</td></tr>`).join('')}</table><button class="go" id="goBtn">Fly to it</button> <button class="go" id="clrBtn" style="background:none;color:var(--ink)">Clear</button>`;
+$('goBtn').onclick=()=>flyTo(p.v);$('clrBtn').onclick=()=>select(null);
+}
+const MATOF={ground:[MAT.ground],resonator:[MAT.resonator],feedIn:[MAT.feedIn],feedOut:[MAT.feedOut],island:[MAT.island],reservoir:[MAT.reservoir,MAT.rim],junction:[MAT.junction,MAT.oxide],substrate:[MAT.substrate],coil:[MAT.coil]};
+function select(id){
+const prev=S.sel;S.sel=id;
+Object.values(MATOF).flat().forEach(m=>{if(m!==MAT.oxide){m.emissive.setHex(0);m.emissiveIntensity=1}});
+Object.values(HALO).flat().forEach(h=>h.visible=false);
+document.querySelectorAll('.part').forEach(b=>b.setAttribute('aria-current',b.dataset.id===id));
+LBE.forEach(l=>l.e.classList.toggle('sel',l.id===id));
+if(id==='coil'&&!S.flux)toggle('flux');
+card(id);
+if(id&&!EMBED&&innerWidth<=860&&prev!==id)$('card').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function focus(id){select(id);showPane('parts');const v=VIEWS[PARTS[id].v];const r=sph().r;const far=controls.target.distanceTo(tmp.set(...v.t))>r*0.6;const scale=Math.abs(Math.log(r/viewDist(v.w)))>1.2;if(far||scale)flyTo(PARTS[id].v)}
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.part');if(b)focus(b.dataset.id)});
+
+/* ---------- toggles, views, tour ---------- */
+function toggle(k){S[k]=!S[k];$('t-'+k).setAttribute('aria-pressed',S[k])}
+$('toggles').addEventListener('click',e=>{const b=e.target.closest('.tog');if(b)toggle(b.dataset.t)});
+let tour=null;
+function stopTour(){if(!tour)return;clearTimeout(tour);tour=null;$('v-tour').setAttribute('aria-pressed','false');$('tour').classList.remove('on')}
+function tourStep(i){const k=VIEW_KEYS[i%VIEW_KEYS.length];flyTo(k);$('tour').innerHTML=VIEWS[k].tour;$('tour').classList.add('on');tour=setTimeout(()=>tourStep(i+1),fly?fly.dur+5200:6000)}
+$('views').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='v-tour'){if(tour)stopTour();else{b.setAttribute('aria-pressed','true');tourStep(Math.max(0,VIEW_KEYS.indexOf(curView)))}return}stopTour();flyTo(b.dataset.v)});
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;const i=VIEW_KEYS.findIndex(k=>VIEWS[k].k===e.key);if(i>=0){stopTour();flyTo(VIEW_KEYS[i])}if(e.key==='Escape'){stopTour();select(null)}});
+function showPane(w){const p=w==='parts';$('tabParts').setAttribute('aria-selected',p);$('tabPhys').setAttribute('aria-selected',!p);$('paneParts').hidden=!p;$('panePhys').hidden=p;if(!p)drawPlots()}
+$('tabParts').onclick=()=>showPane('parts');$('tabPhys').onclick=()=>showPane('phys');
+
+/* ---------- digital twin hook: fly to the part named under Fig. 1 (a, b, c) ---------- */
+const TWIN={chip:['substrate','chip'],capacitor:['cin','cap'],cpb:['island','qubit']};
+addEventListener('message',e=>{
+if(e.origin!==location.origin)return;
+const d=e.data;if(!d||d.type!=='twin:focus'||!TWIN[d.target])return;
+const [part,view]=TWIN[d.target];
+stopTour();select(part);flyTo(view);
+});
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function visibleChain(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
+function pick(ev){const r=renderer.domElement.getBoundingClientRect();mouse.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
+const hits=ray.intersectObjects(pickables,false).filter(h=>h.object.userData.pickHidden||visibleChain(h.object));return hits[0]}
+let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];stopTour();if(fly){fly=null;controls.enabled=true}});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=pick(e);select(h?h.object.userData.id:null);if(h)showPane('parts')});
+renderer.domElement.addEventListener('dblclick',e=>{const h=pick(e);if(!h)return;const r=sph();const nr=Math.max(1.2,r.r*0.22);
+const c0=controls.target.clone(),c1=h.point.clone();c1.z=0;const t0=performance.now(),r0=r.r;controls.enabled=false;
+fly={t0,dur:900,c0,c1,u1:1,Sl:1,path:s=>[s,r0*Math.pow(nr/r0,s)],az0:r.az,daz:0,el0:r.el,el1:r.el}});
+const tip=$('tip');
+renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons){tip.style.opacity=0;return}const h=pick(e);if(h){const p=PARTS[h.object.userData.id];const r=stage.getBoundingClientRect();tip.innerHTML=fmt(p.n);tip.style.transform=`translate(${e.clientX-r.left+14}px,${e.clientY-r.top+12}px)`;tip.style.opacity=1;renderer.domElement.style.cursor='pointer'}else{tip.style.opacity=0;renderer.domElement.style.cursor=''}});
+renderer.domElement.addEventListener('pointerleave',()=>tip.style.opacity=0);
+controls.addEventListener('start',()=>{if(!fly)stopTour()});
+
+/* ---------- physics ---------- */
+const nuA=(ng,phi)=>Math.sqrt((4*EC*(1-ng))**2+(EJM*Math.cos(PI*phi))**2);
+function T2(x,da){// x, da in MHz relative to nu_r
+const ar=GAM,ai=-(x-da);const m=ar*ar+ai*ai;const gr=G*G*ar/m,gi=-G*G*ai/m;
+const dr=KAP/2+gr,di=-x+gi;return (KAP/2)**2/(dr*dr+di*di)}
+const PRE=[['Resonant, Δ = 0',1,PHI_RES],['Dispersive, Δ/2π = +60 MHz',1,Math.acos((NUR+0.06)/EJM)/PI],['Gate-detuned, n_g = 1.05',1.05,PHI_RES],['Far detuned, Φ_b = 0',1,0]];
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="chip" data-i="${i}"><span>${fmt(p[0])}</span></button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRE[b.dataset.i];S.ng=p[1];S.phi=p[2];syncPhys()});
+$('ng').oninput=e=>{S.ng=+e.target.value;syncPhys()};$('phi').oninput=e=>{S.phi=+e.target.value;syncPhys()};
+const fmtF=gh=>Math.abs(gh)<1?(gh*1000).toFixed(1)+' MHz':gh.toFixed(3)+' GHz';
+let resW=0,TxR=1;
+function syncPhys(){
+$('ng').value=S.ng;$('phi').value=S.phi;$('ngO').textContent=S.ng.toFixed(3);$('phiO').textContent=S.phi.toFixed(4);
+const na=nuA(S.ng,S.phi),d=na-NUR,dM=d*1000;
+TxR=T2(0,dM);resW=1/(1+(dM/G)**2);
+const chi=G*G/dM,ph=Math.atan(2*G*G/(KAP*dM))/D2R;
+$('regime').textContent=Math.abs(dM)<3*G?'Resonant: vacuum Rabi splitting, qubit and photon share one excitation':Math.abs(dM)<20*G?'Near resonance: dressed states, partial mixing':'Dispersive: the qubit only shifts the cavity line by ±g²/Δ';
+$('read').innerHTML=[['ν_a',na.toFixed(3)+' GHz'],['Δ/2π',fmtF(d)],['Shift g²/Δ',Math.abs(dM)<3*G?'n/a':(chi>=0?'+':'')+chi.toFixed(Math.abs(chi)<0.1?3:2)+' MHz'],['Phase φ at ν_r',Math.abs(dM)<3*G?'n/a':ph.toFixed(1)+'°'],['E_J/h',(EJM*Math.cos(PI*S.phi)).toFixed(2)+' GHz'],['T² at ν_r',(TxR*100).toFixed(TxR<0.1?1:0)+' %']].map(r=>`<div><span>${fmt(r[0])}</span><b>${r[1]}</b></div>`).join('');
+drawPlots();
+}
+function cs(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888'}
+function prep(c){const r=c.getBoundingClientRect();const dpr=Math.min(devicePixelRatio,2);c.width=Math.max(1,r.width*dpr);c.height=Math.max(1,r.height*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return[x,r.width,r.height]}
+function axes(x,W,Hh,L,B,xt,yt,ink,mute,line){x.strokeStyle=line;x.lineWidth=1;x.fillStyle=mute;x.font='12px Inter,system-ui,sans-serif';
+xt.forEach(([v,px])=>{x.beginPath();x.moveTo(px,8);x.lineTo(px,Hh-B);x.stroke();x.textAlign='center';x.fillText(v,px,Hh-B+15)});
+yt.forEach(([v,py])=>{x.beginPath();x.moveTo(L,py);x.lineTo(W-8,py);x.stroke();x.textAlign='right';x.fillText(v,L-5,py+4)})}
+function drawPlots(){
+if($('panePhys').hidden)return;
+const ink=getComputedStyle(document.body).color,mute=cs('--mute'),line=cs('--line'),red=cs('--red'),blue=cs('--blue');
+{const [x,W,Hh]=prep($('pT'));const L=34,B=22;const X=m=>L+(m+15)/30*(W-L-8),Y=v=>8+(1-v)*(Hh-B-8);
+axes(x,W,Hh,L,B,[-15,-10,-5,0,5,10,15].filter((v,i)=>W>300||i%2===0).map(v=>[v,X(v)]),[[0,Y(0)],[0.5,Y(0.5)],[1,Y(1)]],ink,mute,line);
+const dM=(nuA(S.ng,S.phi)-NUR)*1000;
+x.setLineDash([4,4]);x.strokeStyle=mute;x.lineWidth=1.5;x.beginPath();for(let i=0;i<=400;i++){const m=-15+30*i/400;const v=(KAP/2)**2/((KAP/2)**2+m*m);i?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v))}x.stroke();x.setLineDash([]);
+x.strokeStyle=blue;x.lineWidth=2.2;x.beginPath();let mx=0;for(let i=0;i<=900;i++){const m=-15+30*i/900;const v=T2(m,dM);mx=Math.max(mx,v);i?x.lineTo(X(m),Y(Math.min(v,1))):x.moveTo(X(m),Y(Math.min(v,1)))}x.stroke();
+x.fillStyle=ink;x.textAlign='left';x.font='600 12px Inter,system-ui,sans-serif';x.fillText('T²',L+6,20);}
+{const [x,W,Hh]=prep($('pA'));const L=34,B=22,ym=14;const X=n=>L+n/2*(W-L-8),Y=v=>8+(1-v/ym)*(Hh-B-8);
+axes(x,W,Hh,L,B,[0,0.5,1,1.5,2].map(v=>[v,X(v)]),[0,4,8,12].map(v=>[v,Y(v)]),ink,mute,line);
+x.setLineDash([5,4]);x.strokeStyle=red;x.lineWidth=1.5;x.beginPath();x.moveTo(L,Y(NUR));x.lineTo(W-8,Y(NUR));x.stroke();x.setLineDash([]);
+x.fillStyle=red;x.font='12px Inter,system-ui,sans-serif';x.textAlign='right';x.fillText('νᵣ = 6.044',W-10,Y(NUR)-5);
+x.save();x.beginPath();x.rect(L,8,W-L-8,Hh-B-8);x.clip();x.strokeStyle=blue;x.lineWidth=2.2;x.beginPath();for(let i=0;i<=400;i++){const n=2*i/400;const v=nuA(n,S.phi);i?x.lineTo(X(n),Y(v)):x.moveTo(X(n),Y(v))}x.stroke();x.restore();
+const v=nuA(S.ng,S.phi);if(v<ym){x.fillStyle=ink;x.beginPath();x.arc(X(S.ng),Y(v),5,0,2*PI);x.fill()}
+x.fillStyle=ink;x.textAlign='left';x.font='600 12px Inter,system-ui,sans-serif';x.fillText('ν_a (GHz)',L+6,20);x.textAlign='center';x.font='12px Inter,system-ui,sans-serif';x.fillStyle=mute;x.fillText('',W-20,Hh-B+15);}
+}
+const ro=new ResizeObserver(()=>{resize();drawPlots()});ro.observe(stage);ro.observe($('panePhys'));
+
+/* ---------- frame ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();LBE.forEach(l=>{l.w=l.e.offsetWidth;l.h=l.e.offsetHeight})}
+let ex=1;
+function nice(v){const p=10**Math.floor(Math.log10(v));const m=v/p;return(m>=5?5:m>=2?2:1)*p}
+function lenTxt(u){return u>=1000?(u/1000)+' mm':u>=1?u+' µm':Math.round(u*1000)+' nm'}
+const pv=new THREE.Vector3();
+function frame(now){
+requestAnimationFrame(frame);
+stepFly(now);controls.update();
+const d=camera.position.distanceTo(controls.target);
+camera.near=Math.max(0.002,d*0.01);camera.far=d*40+60000;camera.updateProjectionMatrix();
+const tv=0.0028*d;ex=S.truez?1:Math.max(1,tv/T_NB);
+nb.forEach(m=>m.scale.z=T_NB*ex);
+CPB.forEach(({m,z0,t})=>{m.position.z=(z0[0]*T_NB+z0[1]*T_AL1+(z0[2]||0))*ex;m.scale.z=t*ex});
+tag.position.z=T_NB*ex*1.02+0.01;
+const zt=T_NB*ex;
+Object.values(HALO).flat().forEach(h=>h.position.z=zt+(h.geometry.type==='BoxGeometry'?0:0.002*d));
+loopFill.position.z=(T_AL1+0.001)*ex;loopFill.visible=S.flux||S.sel==='loop';
+const pulse=0.5+0.5*Math.sin(now*0.006);
+if(S.sel){(MATOF[S.sel]||[]).forEach(m=>{if(m!==MAT.oxide){m.emissive.setHex(0xff3b30);m.emissiveIntensity=0.18+0.32*pulse}});(HALO[S.sel]||[]).forEach(h=>{h.visible=true;h.material.opacity=0.25+0.35*pulse})}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ph=reduce?1:Math.cos(now*0.0035);
+/* island glow with resonance */
+if(S.sel!=='island'){MAT.island.emissive.setHex(0x4f7bff);MAT.island.emissiveIntensity=0.55*resW*(0.6+0.4*Math.abs(ph))}
+/* ribbon */
+ribbon.visible=base.visible=S.wave;
+if(S.wave){const A=Math.min(420,Math.max(0.25,0.032*d)),zb=zt+A*1.25;
+for(let i=0;i<NR;i++){const q=RXY[i],v=q.v*ph,j=i*6;rp[j]=q.x;rp[j+1]=q.y;rp[j+2]=zb;rp[j+3]=q.x;rp[j+4]=q.y;rp[j+5]=zb+A*v;const c=v>=0?CP:CM,k=0.35+0.65*Math.abs(v);rc[j]=c.r*k;rc[j+1]=c.g*k;rc[j+2]=c.b*k;rc[j+3]=c.r*k;rc[j+4]=c.g*k;rc[j+5]=c.b*k;bp[i*3]=q.x;bp[i*3+1]=q.y;bp[i*3+2]=zb}
+rib.attributes.position.needsUpdate=rib.attributes.color.needsUpdate=baseG.attributes.position.needsUpdate=true}
+/* E-field arrows in the gap */
+const showE=S.wave&&d<260;
+EF.forEach(a=>{a.g.visible=showE;if(showE){a.g.position.set(a.x,a.y,zt+0.35);a.g.rotation.z=0;const s=4.2*ph*a.s;a.g.scale.set(1.4,s||0.001,1.4)}});
+/* flux */
+const fl=S.phi*2;
+FX.forEach(g=>{g.visible=S.flux&&d<90;g.scale.set(0.45,Math.abs(fl)<0.01?0.02:1.8*fl,0.45);g.position.z=(T_AL1*ex)+0.9*Math.abs(fl)});
+coil.visible=S.flux&&d>700;cbig.forEach(g=>g.scale.y=1400*(Math.abs(fl)<0.01?0.02:fl*2));
+/* probe */
+const pr=S.probe&&d>300;
+SPR.forEach(sp=>{sp.visible=pr;if(!pr)return;const t=((now*0.00018+sp.userData.ph)%1);const x=sp.userData.out?XC+t*(5000-XC):-5000+t*(5000-XC);sp.position.set(x,0,zt+0.004*d);const sz=0.02*d;sp.scale.set(sz,sz,1);sp.material.opacity=(sp.userData.out?TxR:1)*Math.sin(PI*t)})
+renderer.render(scene,camera);
+/* labels */
+const placed=[],W=stage.clientWidth,Hh=stage.clientHeight,hw=document.querySelector('.where'),hudR=hw.offsetWidth+16,hudB=hw.offsetHeight+16;
+const cand=LBE.filter(l=>S.labels&&d>=l.dmin&&d<l.dmax).sort((a,b)=>(b.id===S.sel)-(a.id===S.sel)||b.pr-a.pr);
+LBE.forEach(l=>l._on=false);
+for(const l of cand){pv.copy(l.p);pv.z=zt;pv.project(camera);if(pv.z>1||pv.z<-1)continue;const x=(pv.x+1)/2*W-7,y=(1-pv.y)/2*Hh-l.h/2;if(x<4||y<4||x+l.w>W-4||y+l.h>Hh-4||(x<hudR&&y<hudB))continue;
+if(placed.some(p=>x<p[0]+p[2]+6&&x+l.w+6>p[0]&&y<p[1]+p[3]+4&&y+l.h+4>p[1]))continue;placed.push([x,y,l.w,l.h]);l._on=true;l.e.style.transform=`translate(${x}px,${y}px)`}
+LBE.forEach(l=>{l.e.style.opacity=l._on?1:0;l.e.style.pointerEvents=l._on?'auto':'none'});
+/* hud */
+const wpp=2*d*Math.tan(camera.fov*D2R/2)/Hh;const u=nice(wpp*120);$('bar').style.width=(u/wpp)+'px';$('barT').textContent=lenTxt(u);
+$('exT').textContent=ex>1.05?'Heights ×'+Math.round(ex)+' for visibility':'Heights true to scale';
+}
+
+/* ---------- boot ---------- */
+resize();card(null);syncPhys();document.fonts&&document.fonts.ready.then(resize);
+camera.position.set(0,-60000,40000);controls.target.set(0,0,0);controls.update();
+flyTo('chip');
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

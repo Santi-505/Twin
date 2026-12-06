@@ -81,9 +81,9 @@ Built 2 December 2026. Folder: `twin/` (local git repository, branch `main`, not
 
 - **Order of work:** the physics core and tests were written before `index.html`, and the page text went in one pass. So the shell commit holds CSS/vendor/nav JS, and `index.html` arrived with the “text” commit. Each milestone still has its own commit.
 - **Linewidth correction carried in:** the band says “≈ 10 line widths apart (each peak ≈ κ/2 + γ ≈ 1.1 MHz wide)”. The note under it reads “corrected from the printed poster; see D5 and D7”, without quoting the old number. 0.75 MHz appears nowhere on the page.
-- **`3d/` holds `.gitkeep`** so git keeps the folder. It is otherwise empty.
+- **3D model added (6 December 2026):** `3d/index.html` is a copy of the claude.ai artifact “Circuit QED Chip 3D”, with Three.js r147 vendored in `3d/vendor/three/`, the Google Fonts link removed, an embedded mode (stage and view buttons only inside the iframe) and a `twin:focus` listener so the a/b/c letters under Fig. 1 fly to the chip, the input capacitor and the Cooper pair box. Tested in the in-app Chromium browser at 375 px: it embeds, makes no outside requests, logs no errors, and the letters work. Its text (part descriptions, physics panel) is the artifact author's and was not re-checked against section 9 of the spec.
 - **Deep-link scroll on load:** on the live site a smooth scroll started before fonts and maths had laid out, and stopped far from the target. Deep links on first load now scroll instantly and re-align after `load` and `document.fonts.ready`, unless the reader has already scrolled. Clicks inside the page still scroll smoothly.
-- **3D HEAD check and the console:** with `3d/index.html` missing, the page shows the placeholder and throws no script errors. Chrome still prints one network line, “Failed to load resource: 404”, for the HEAD request; browsers cannot suppress it. If that matters, replace the HEAD check by a flag in `main.js`.
+- **3D HEAD check and the console** (now moot, since the model exists): with `3d/index.html` missing, the page shows the placeholder and throws no script errors. Chrome still prints one network line, “Failed to load resource: 404”, for the HEAD request; browsers cannot suppress it. If that matters, replace the HEAD check by a flag in `main.js`.
 - **Poster-map header strips** (the thin “1 · 2 · 3 · 4” title bars) are under 44 px tall at phone width. The subsection and figure targets around them are large. I left them, because enlarging them would overlap the subsection targets.
 
 ## 6. Unverified items
@@ -126,4 +126,4 @@ Then go to Settings → Pages → *Deploy from a branch* → `main` / `(root)`. 
 
 QR code: done (`assets/qr.svg`, `assets/qr.png`). To regenerate, open `http://localhost:8000/tools/make-qr.html`.
 
-3D model: copy the model's single HTML file to `twin/3d/index.html` (plus any assets under `3d/`), then commit and push. The page detects it and embeds it under Fig. 1; the a/b/c letters send `{type: "twin:focus", target}` messages to it.
+3D model: already in `twin/3d/`. To update it, see “The 3D model” in `README.md`.
