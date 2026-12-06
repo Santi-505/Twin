@@ -127,7 +127,7 @@
 <article class="block" id="s2-1">
 <h3><span class="sub-num">2.1</span>Why solid state? Anharmonicity</h3>
 
-<div class="widget" data-widget="w2" id="w2"></div><button aria-controls="s2-1-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<p class="muted">Why only the lowest two levels of the box take part. The levels themselves, with E<sub>J</sub> and E<sub>C</sub>, are in 3.1.</p><button aria-controls="s2-1-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s2-1-more">
 <p>A harmonic oscillator has equal level spacing, so a resonant drive climbs the whole ladder. The Josephson junction is a nonlinear, lossless inductor that makes the spacing unequal, so the lowest two levels can be addressed alone.</p>
 
@@ -138,7 +138,7 @@
 <dt>Is a Cooper pair box really an atom?</dt>
 <dd>It is a two-level system because of its anharmonicity: at the sweet spot the first transition is 6.0 GHz and the next 38.9 GHz. That is all the Jaynes–Cummings model needs: one two-level system and one mode.</dd>
 <dt>Why did the field move to the transmon?</dt>
-<dd>Raising \(E_J/E_C\) flattens the charge bands exponentially, so charge noise hardly moves the frequency, while the anharmonicity shrinks only slowly. Slide W2 to the right to see both trends.</dd>
+<dd>Raising \(E_J/E_C\) flattens the charge bands exponentially, so charge noise hardly moves the frequency, while the anharmonicity shrinks only slowly. Slide the levels plot in 3.1 to the right to see it.</dd>
 </dl>
 </div>
 </div>
@@ -153,7 +153,7 @@
 <article class="block" id="s3-1">
 <h3><span class="sub-num">3.1</span>The Cooper pair box</h3>
 
-<p class="muted">Where the Cooper pair box Hamiltonian comes from, step by step (D1).</p><button aria-controls="s3-1-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<div class="widget" data-widget="w2" id="w2"></div><button aria-controls="s3-1-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s3-1-more">
 <div class="deriv" id="d1">
 <h4>D1 · Cooper pair box Hamiltonian</h4>
@@ -302,7 +302,7 @@
 <h3><span class="sub-num">3.5</span>The Jaynes–Cummings spectrum</h3>
 
 
-<div class="widget" data-widget="w4" id="w4"></div><button aria-controls="s3-5-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<div class="widget" data-widget="w5" id="w5"></div><button aria-controls="s3-5-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s3-5-more">
 <div class="deriv" id="d5">
 <h4>D5 · Jaynes–Cummings spectrum and vacuum Rabi splitting</h4>
@@ -337,7 +337,7 @@
 </ol>
 <p class="meaning">Meaning: far from resonance the qubit cannot absorb the photon but still pulls the cavity frequency by \(\pm g^2/\Delta\), so the transmitted phase reports the qubit state without flipping it.</p>
 </div>
-<div class="widget" data-widget="w5" id="w5"></div>
+
 <div class="qa">
 <h4>What to say if asked</h4>
 <dl>
@@ -355,7 +355,8 @@
 
 
 
-<div class="widget" data-widget="w6" id="w6"></div><button aria-controls="s3-6-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<div class="widget" data-widget="w6" id="w6"></div>
+<div class="widget" data-widget="w9" id="w9"></div><button aria-controls="s3-6-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s3-6-more">
 
 <div class="deriv" id="d7">
@@ -412,25 +413,10 @@
 <section aria-labelledby="h-s4" class="panel" id="s4">
 <div class="sec-head"><span aria-hidden="true" class="badge">4</span><h2 id="h-s4">Results</h2></div>
 
-<article class="block" id="fig-2b">
-<h3>Fig. 2b Bare cavity</h3>
-
-<p class="muted">A model on the paper’s axes: compare it with Fig. 2b on the poster.</p><div class="widget" data-panel="2b" data-widget="w8" id="w8"></div><button aria-controls="fig-2b-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
-<div class="more" hidden="" id="fig-2b-more">
-<h4>What to look at</h4>
-<p>The blue points are the measured power transmission of the resonator with the qubit far away; the red line is a Lorentzian fit. The dashed lines show where the line would sit if the qubit pulled it by \(\pm g^2/\Delta\): a shift comparable to the line width changes the transmitted amplitude at \(\nu_r\) only a little, but changes its phase a lot.</p>
-
-<h4>Numbers from this figure</h4>
-<ul>
-<li>\(\nu_r\) = 6.044 GHz <span class="tag paper">paper</span></li>
-<li>\(Q\) ≈ 10⁴ <span class="tag paper">paper</span>; from \(\kappa/2\pi\) = 0.8 MHz (Fig. 4a): \(Q\) ≈ 7,600 <span class="tag derived">derived</span></li>
-</ul>
-</div>
-</article>
 <article class="block" id="fig-3">
 <h3>Fig. 3b, d Reading the qubit through the cavity</h3>
 
-<p class="muted">A model on the paper’s axes: compare it with Fig. 3b, d on the poster.</p><div class="widget" data-panel="3d" data-widget="w8"></div><button aria-controls="fig-3-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<p class="muted">How the qubit is characterised through the cavity phase, and why the pattern repeats in charge and flux.</p><button aria-controls="fig-3-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="fig-3-more">
 <h4>What to look at</h4>
 <p>In (b) the phase is flat far from resonance and spikes, changing sign, where the qubit frequency crosses \(\nu_r\). In (d) the same information over the whole \((n_g, \Phi_b)\) plane traces closed loops where \(\nu_a = \nu_r\). The pattern repeats every 2 in \(n_g\), because the island changes by one Cooper pair (charge \(2e\)), and every 1 in \(\Phi_b\), one flux quantum \(\Phi_0\) through the SQUID loop. Fitting the positions of the loops gives \(E_{J,\max}\) and \(E_C\).</p>
@@ -445,10 +431,10 @@
 <article class="block" id="fig-4ab">
 <h3>Fig. 4a, b Vacuum Rabi splitting</h3>
 
-<p class="muted">A model on the paper’s axes: compare it with Fig. 4a, b on the poster.</p><div class="widget" data-panel="4ab" data-widget="w8"></div><button aria-controls="fig-4ab-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<p class="muted">Slide Δ: at Δ = 0 the cavity line splits into the two peaks of Fig. 4b; far detuned it is the single cavity line of Figs. 2b and 4a, pulled by −g²/Δ.</p><div class="widget" data-widget="w4" id="w4"></div><button aria-controls="fig-4ab-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="fig-4ab-more">
 <h4>What to look at</h4>
-<p>In (b) the single cavity line of (a) has become two peaks of nearly equal height, one for each entangled state \(|\pm\rangle\), each far narrower than their separation. Their width fixes \(\gamma\) once \(\kappa\) is known from (a). Adding thermal photons would lower these two peaks and add lines from higher doublets of the ladder; the model below shows why \(\bar n = 0.5\) does not fit.</p>
+<p>In (b) the single cavity line of (a) has become two peaks of nearly equal height, one for each entangled state \(|\pm\rangle\), each far narrower than their separation. Their width fixes \(\gamma\) once \(\kappa\) is known from (a). Adding thermal photons would lower these two peaks and add lines from higher doublets of the ladder; the paper’s fit with \(\bar n = 0.06\) matches the data and \(\bar n = 0.5\) does not.</p>
 
 <h4>Numbers from this figure</h4>
 <ul>
@@ -457,13 +443,14 @@
 <li>\(\gamma/2\pi\) = 0.7 MHz (single fit parameter) <span class="tag paper">paper</span></li>
 <li>thermal photon number 0.06 fits, 0.5 is excluded <span class="tag paper">paper</span></li>
 <li>peak full width \(\kappa/2 + \gamma\) ≈ 1.1 MHz <span class="tag derived">derived</span></li>
+<li>\(\nu_r\) = 6.044 GHz and \(Q\) ≈ 10⁴ from Fig. 2b <span class="tag paper">paper</span>; \(\kappa/2\pi\) = 0.8 MHz gives \(Q = \nu_r/(\kappa/2\pi)\) ≈ 7,600 <span class="tag derived">derived</span>. Both are reported; neither is “fixed”.</li>
 </ul>
 </div>
 </article>
 <article class="block" id="fig-4c">
 <h3>Fig. 4c Avoided crossing</h3>
 
-<p class="muted">A model on the paper’s axes: compare it with Fig. 4c on the poster.</p><div class="widget" data-panel="4c" data-widget="w8"></div><button aria-controls="fig-4c-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<p class="muted">Slide n<sub>g</sub> through 1 and follow the two lines: they repel and never cross.</p><div class="widget" data-panel="4c" data-widget="w8" id="w8"></div><button aria-controls="fig-4c-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="fig-4c-more">
 <h4>What to look at</h4>
 <p>Follow the bright transmission lines from left to right. Away from \(n_g = 1\) one line stays near 6.044 GHz (cavity-like) while the qubit line sweeps through; near \(n_g = 1\) they never cross but swap character, with the smallest gap \(2g\) exactly at resonance. Uncoupled systems would cross along the dashed lines.</p>

@@ -1,8 +1,8 @@
 // W6 · Decoherence animation (section 3.6, the flagship).
 // One excitation sloshes between qubit and resonator while both leak.
 import { makePlot } from '../plot.js';
-import { el, slider, chips, readouts, button, segmented, header, onVisibility, reducedMotion } from '../ui.js';
-import { PAPER, g as G, ASSUMED, radPerNs, fix } from '../physics/constants.js';
+import { el, slider, chips, readouts, button, header, onVisibility, reducedMotion } from '../ui.js';
+import { PAPER, g as G, radPerNs, fix } from '../physics/constants.js';
 import { evolve } from '../physics/lindblad.js';
 
 const TMAX = 1000; // ns
@@ -11,14 +11,13 @@ export function mount(root) {
   header(root, 'W6 · One photon, one qubit, two leaks',
     '<span class="tag">model</span> Lindblad master equation on |g,0⟩, |e,0⟩, |g,1⟩ (one excitation, exact in that basis), frame rotating at ω<sub>r</sub>, RK4 with 0.1 ns steps.');
 
-  const P = { g: G.value, kappa: PAPER.kappa.value, gamma1: ASSUMED.gamma1.value, gammaPhi: ASSUMED.gammaPhi.value, Delta: 0 };
+  const P = { g: G.value, kappa: PAPER.kappa.value, gamma: PAPER.gamma.value };
   const presetNote = el('p', { class: 'caption' });
-  const NOTE_PAPER = '<span class="tag assumed">assumed</span> split of γ into γ<sub>1</sub> and γ<sub>φ</sub> assumed; the paper reports only γ/2π = 0.7 MHz.';
+  const NOTE_PAPER = 'The paper’s rates: g/2π = 5.8 MHz, κ/2π = 0.8 MHz, γ/2π = 0.7 MHz. <span class="tag assumed">assumed</span> γ = γ<sub>1</sub>/2 + γ<sub>φ</sub> is split as γ<sub>1</sub> = γ, γ<sub>φ</sub> = γ/2; the paper reports only γ.';
 
   const ch = chips(root, [
     { label: 'This paper', onClick: () => preset('paper') },
     { label: 'Weak coupling', onClick: () => preset('weak') },
-    { label: 'Detuned', onClick: () => preset('detuned') },
     { label: 'No losses', onClick: () => preset('lossless') },
   ], { label: 'W6 presets' });
   root.appendChild(presetNote);
@@ -63,12 +62,7 @@ export function mount(root) {
   // Parameters
   const sg = slider(root, { label: 'g/2π (coupling)', min: 0, max: 15, step: 0.1, value: P.g, unit: 'MHz', fmt: (v) => v.toFixed(1) });
   const sk = slider(root, { label: 'κ/2π (photon loss)', min: 0, max: 10, step: 0.05, value: P.kappa, unit: 'MHz', fmt: (v) => v.toFixed(2), cls: 'photon' });
-  const s1 = slider(root, { label: 'γ<sub>1</sub>/2π (qubit relaxation)', min: 0, max: 10, step: 0.05, value: P.gamma1, unit: 'MHz', fmt: (v) => v.toFixed(2), cls: 'qubit' });
-  const sp = slider(root, { label: 'γ<sub>φ</sub>/2π (qubit dephasing)', min: 0, max: 10, step: 0.05, value: P.gammaPhi, unit: 'MHz', fmt: (v) => v.toFixed(2), cls: 'qubit' });
-  const sd = slider(root, { label: 'Δ/2π (qubit − cavity)', min: -30, max: 30, step: 0.1, value: 0, unit: 'MHz', fmt: (v) => v.toFixed(1).replace('-', '−'), cls: 'qubit' });
-  const startSeg = segmented(el('div'), [{ label: 'start: qubit excited', value: 'qubit' }, { label: 'start: one photon', value: 'photon' }], { label: 'Initial state' });
-  const startRow = el('div', { class: 'row' }, [startSeg.box]);
-  root.appendChild(startRow);
+  const sy = slider(root, { label: 'γ/2π (qubit decoherence)', min: 0, max: 10, step: 0.05, value: P.gamma, unit: 'MHz', fmt: (v) => v.toFixed(2), cls: 'qubit' });
 
   const ro = readouts(root, [
     { key: 'rabi', label: 'vacuum Rabi period 1/(2g/2π)' },
@@ -76,7 +70,6 @@ export function mount(root) {
     { key: 'tg', label: 'qubit coherence time 1/γ' },
     { key: 'gk', label: 'g/κ' },
     { key: 'gg', label: 'g/γ' },
-    { key: 'gam', label: 'γ/2π = γ<sub>1</sub>/2 + γ<sub>φ</sub>' },
   ]);
   const resetRow = el('div', { class: 'row' });
   root.appendChild(resetRow);
@@ -85,22 +78,22 @@ export function mount(root) {
   let traj = null, tNow = 0, playing = false, visible = false, lastTs = 0, raf = 0;
 
   function readParams() {
-    P.g = sg.get(); P.kappa = sk.get(); P.gamma1 = s1.get(); P.gammaPhi = sp.get(); P.Delta = sd.get();
+    P.g = sg.get(); P.kappa = sk.get(); P.gamma = sy.get();
   }
   function recompute() {
     readParams();
-    traj = evolve({ Delta: radPerNs(P.Delta), g: radPerNs(P.g), kappa: radPerNs(P.kappa), gamma1: radPerNs(P.gamma1), gammaPhi: radPerNs(P.gammaPhi) },
-      { start: startSeg.get(), tmax: TMAX, dt: 0.1, sampleDt: 0.5 });
+    // assumed split γ₁ = γ, γ_φ = γ/2, so that γ₁/2 + γ_φ = γ
+    traj = evolve({ Delta: 0, g: radPerNs(P.g), kappa: radPerNs(P.kappa), gamma1: radPerNs(P.gamma), gammaPhi: radPerNs(P.gamma / 2) },
+      { start: 'qubit', tmax: TMAX, dt: 0.1, sampleDt: 0.5 });
     const sum = new Float64Array(traj.t.length);
     for (let i = 0; i < sum.length; i++) sum[i] = traj.Pe[i] + traj.P1[i];
     p.setLine(lE, traj.t, traj.Pe); p.setLine(l1, traj.t, traj.P1); p.setLine(lSum, traj.t, sum);
-    const gam = P.gamma1 / 2 + P.gammaPhi;
+    const gam = P.gamma;
     ro.set('rabi', P.g > 0 ? `${fix(1e3 / (2 * P.g), 1)} ns` : '∞');
     ro.set('tk', P.kappa > 0 ? `${fix(1e3 / (2 * Math.PI * P.kappa), 0)} ns` : '∞');
     ro.set('tg', gam > 0 ? `${fix(1e3 / (2 * Math.PI * gam), 0)} ns` : '∞');
     ro.set('gk', P.kappa > 0 ? fix(P.g / P.kappa, 1) : '∞');
     ro.set('gg', gam > 0 ? fix(P.g / gam, 1) : '∞');
-    ro.set('gam', `${fix(gam, 2)} MHz`);
     draw();
   }
   function draw() {
@@ -135,21 +128,19 @@ export function mount(root) {
   }
 
   function preset(name) {
-    const base = { g: G.value, kappa: PAPER.kappa.value, gamma1: ASSUMED.gamma1.value, gammaPhi: ASSUMED.gammaPhi.value, Delta: 0 };
+    const base = { g: G.value, kappa: PAPER.kappa.value, gamma: PAPER.gamma.value };
     let note = NOTE_PAPER;
-    if (name === 'weak') { base.g = 0.3; note = '<span class="tag">illustration</span> g/2π = 0.3 MHz is illustrative (below κ and γ); other rates as in the paper preset. ' + NOTE_PAPER; }
-    if (name === 'detuned') { base.Delta = 4 * base.g; note = 'Δ = 4g: the qubit is detuned by 23.2 MHz, so the exchange is fast but incomplete. ' + NOTE_PAPER; }
-    if (name === 'lossless') { base.kappa = 0; base.gamma1 = 0; base.gammaPhi = 0; note = 'No losses: P<sub>e</sub>(t) = cos²(gt), period π/g = 86.2 ns for g/2π = 5.8 MHz.'; }
-    sg.set(base.g); sk.set(base.kappa); s1.set(base.gamma1); sp.set(base.gammaPhi); sd.set(base.Delta);
+    if (name === 'weak') { base.g = 0.3; note = '<span class="tag">illustration</span> g/2π = 0.3 MHz, below κ and γ: the qubit just decays, the photon never builds up. Other rates as in the paper.'; }
+    if (name === 'lossless') { base.kappa = 0; base.gamma = 0; note = 'No losses: P<sub>e</sub>(t) = cos²(gt), the excitation swaps back and forth forever with period π/g = 86.2 ns.'; }
+    sg.set(base.g); sk.set(base.kappa); sy.set(base.gamma);
     presetNote.innerHTML = note;
-    ch.press(['paper', 'weak', 'detuned', 'lossless'].indexOf(name));
+    ch.press(['paper', 'weak', 'lossless'].indexOf(name));
     tNow = reducedMotion() ? TMAX : 0;
     recompute();
     if (!reducedMotion()) setPlaying(true);
   }
 
-  for (const s of [sg, sk, s1, sp, sd]) s.onInput(() => { ch.clear(); presetNote.innerHTML = 'Custom parameters.'; recompute(); });
-  startSeg.onChange(() => { tNow = reducedMotion() ? TMAX : 0; recompute(); });
+  for (const s of [sg, sk, sy]) s.onInput(() => { ch.clear(); presetNote.innerHTML = 'Custom parameters.'; recompute(); });
   scrub.onInput(() => { setPlaying(false); tNow = scrub.get(); draw(); });
 
   onVisibility(root, (v) => {

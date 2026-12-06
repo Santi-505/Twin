@@ -35,7 +35,7 @@ js/main.js            nav, Learn more expanders, deep links, lazy widget start
 js/plot.js            tiny SVG plotting helpers
 js/ui.js              sliders, chips, readouts (shared by widgets)
 js/physics/           constants.js (every number + source), cpb.js, jc.js, lindblad.js
-js/widgets/           w1-timeline … w8-results, schematic.js (section 2 toggle)
+js/widgets/           w1 … w9 (w9 = Bloch sphere), schematic.js (section 2 toggle)
 assets/fonts/         Bricolage Grotesque, DM Sans (OFL)
 3d/                   the 3D chip model + vendored Three.js r147 (see below)
 tests/physics.test.html

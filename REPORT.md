@@ -69,6 +69,14 @@ The single long page was split up because it repeated too much of the poster:
 - Widgets on the page start when scrolled near (IntersectionObserver), so the page still loads fast.
 - Reading of the request: “a slider underneath, like the learn more” was taken to mean a **Learn more** expander, not a range slider.
 
+**Second pass (presenters' review notes):**
+- W2 (Cooper pair box levels) moved from 2.1 to 3.1. It now shows only poster quantities (E<sub>J</sub>/E<sub>C</sub>, E01, E12); its three presets are explained in words (qubit on resonance, largest E<sub>J</sub> of the chip at Φ<sub>b</sub> = 0, transmon).
+- W3 bands: a live explanation under the plot. At Φ<sub>b</sub> = 0.5, E<sub>J</sub> = 0, so the n = 0 and n = 2 parabolas cross with no gap.
+- Sweet spot: the histogram is replaced by a zoom on ν<sub>a</sub>(n<sub>g</sub>). A band of width ±δn<sub>g</sub> maps to a band in frequency (3.6 MHz at n<sub>g</sub> = 1, about 137 MHz at n<sub>g</sub> = 0.75 for δn<sub>g</sub> = 0.01).
+- W6: only the sliders g, κ, γ remain; the presets are This paper, Weak coupling and No losses. The split γ<sub>1</sub> = γ, γ<sub>φ</sub> = γ/2 is assumed and labelled.
+- New W9 in 3.6: the Bloch sphere with relaxation and dephasing. The presets all have γ/2π = 0.7 MHz: the paper's assumed split, only relaxation, only dephasing. The precession at 10 MHz is illustrative.
+- Results: the W8 models for Figs. 2b, 3d and 4a,b are removed, and W4 (spectrum explorer) moved here from 3.5 next to Fig. 4a,b. 3.5 now shows W5 (dispersive readout) first. Fig. 4c is a plot with an n<sub>g</sub> slider and photon/qubit mix readouts, and no |t|² map.
+
 Earlier sections of this report describe the first build; where they mention the poster map, figure crops or the collapsed poster text, those parts no longer exist.
 
 ## 4. Decisions (choices the spec left open)
