@@ -66,6 +66,7 @@ h1{font:800 clamp(26px,3vw,36px)/1.1 var(--font-head);letter-spacing:-.01em;marg
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--cream);font-size:13px;font-weight:600;padding:5px 9px;border-radius:6px;opacity:0;transition:opacity .12s;white-space:nowrap}
 .tour{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:var(--panel-radius);box-shadow:4px 4px 0 var(--qubit);padding:10px 14px;font-size:14.5px;line-height:1.45;opacity:0;transition:opacity .35s;pointer-events:none}
 .tour.on{opacity:1}
+.tour,.tip{display:none}
 .tour b{color:var(--ink)}
 aside{background:var(--panel);border:var(--panel-border);border-radius:var(--panel-radius);box-shadow:var(--panel-shadow);display:flex;flex-direction:column;min-height:0}
 .pane{overflow-y:auto;padding:18px 18px 24px;flex:1;min-height:0}
@@ -479,10 +480,10 @@ function toggle(k){S[k]=!S[k];$('t-'+k).setAttribute('aria-pressed',S[k])}
 $('toggles').addEventListener('click',e=>{const b=e.target.closest('.tog');if(b)toggle(b.dataset.t)});
 let tour=null;
 function stopTour(){if(!tour)return;clearTimeout(tour);tour=null;$('v-tour').setAttribute('aria-pressed','false');$('tour').classList.remove('on')}
-function tourStep(i){const k=VIEW_KEYS[i%VIEW_KEYS.length];flyTo(k);$('tour').innerHTML=VIEWS[k].tour;$('tour').classList.add('on');tour=setTimeout(()=>tourStep(i+1),fly?fly.dur+5200:6000)}
+function tourStep(i){const k=VIEW_KEYS[i%VIEW_KEYS.length];flyTo(k);select(VIEW_PART[k],true);$('tour').innerHTML=VIEWS[k].tour;$('tour').classList.add('on');tour=setTimeout(()=>tourStep(i+1),fly?fly.dur+5200:6000)}
 /* a view tab shows its explanation at once: the caption on the model and the part's card */
 const VIEW_PART={chip:null,launch:'feedIn',cap:'cin',meander:'resonator',qubit:'island',junction:'junction'};
-function showView(k){stopTour();flyTo(k);select(VIEW_PART[k],true);$('tour').innerHTML=VIEWS[k].tour;$('tour').classList.add('on')}
+function showView(k){stopTour();flyTo(k);select(VIEW_PART[k],true)}
 function hideCaption(){if(!tour)$('tour').classList.remove('on')}
 $('views').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='v-tour'){if(tour)stopTour();else{b.setAttribute('aria-pressed','true');tourStep(Math.max(0,VIEW_KEYS.indexOf(curView)))}return}showView(b.dataset.v)});
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;const i=VIEW_KEYS.findIndex(k=>VIEWS[k].k===e.key);if(i>=0)showView(VIEW_KEYS[i]);if(e.key==='Escape'){stopTour();hideCaption();select(null)}});

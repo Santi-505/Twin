@@ -162,3 +162,8 @@ QR code: done (`assets/qr.svg`, `assets/qr.png`). To regenerate, open `http://lo
 ## 3D view tabs show their explanation (13 December 2026)
 
 - Clicking a view tab (or keys 1–6) now shows that view's caption over the model and opens the matching part's card (Whole chip → overview, Input line → input line and pad, Capacitor → C_in, Meander → resonator, Cooper pair box → island, Junction → junctions), without a click on the model. Tapping the model hides the caption. On phones the page does not jump to the card.
+
+## No text over the 3D model; start page wording (13 December 2026)
+
+- The caption box and the hover name tag over the 3D model are gone. The explanation is only in the card beside the model, which a view tab (and each Tour step) fills in.
+- Start page: presenters "Losel Matos and Eric Rodriguez Squires"; the eyebrow is "QUANT-400 · EPFL" (no "Paper poster: digital twin").
