@@ -72,8 +72,8 @@ function mountNoise(root) {
   header(root, 'W3 · Why the sweet spot is quiet',
     '<span class="tag">model</span> Qubit frequency ν<sub>a</sub> = √((4E<sub>C</sub>(1 − n<sub>g</sub>))² + E<sub>J</sub>²)/h near the chosen gate charge, with E<sub>C</sub> = 5.2 GHz and E<sub>J</sub>/h = 6.044 GHz.');
   const ch = chips(root, [
-    { label: 'At the sweet spot (n_g = 1)', onClick: () => { sng.set(1); update(); } },
-    { label: 'Off the sweet spot (n_g = 0.75)', onClick: () => { sng.set(0.75); update(); } },
+    { label: 'At the sweet spot (n<sub>g</sub> = 1)', onClick: () => { sng.set(1); update(); } },
+    { label: 'Off the sweet spot (n<sub>g</sub> = 0.75)', onClick: () => { sng.set(0.75); update(); } },
   ], { label: 'W3 presets' });
   const box = el('div'); root.appendChild(box);
   const W = 0.12; // half-width of the zoom window in n_g

@@ -31,6 +31,24 @@ export function logTicks(a, b) {
   }
   return out;
 }
+// Write a label into an SVG <text>, turning x_y or x_{yz} into subscripts.
+export function setSubText(textEl, str) {
+  textEl.textContent = '';
+  const parts = String(str).split(/_(\{[^}]*\}|[A-Za-z0-9]+)/);
+  parts.forEach((part, i) => {
+    if (!part) return;
+    const t = document.createElementNS(NS, 'tspan');
+    if (i % 2 === 1) {
+      t.textContent = part.replace(/^\{|\}$/g, '');
+      t.setAttribute('dy', '0.3em'); t.setAttribute('font-size', '0.78em');
+    } else {
+      t.textContent = part;
+      if (i > 0) t.setAttribute('dy', '-0.3em');
+    }
+    textEl.appendChild(t);
+  });
+}
+
 export function tickLabel(v) {
   if (v === 0) return '0';
   const a = Math.abs(v);
@@ -94,12 +112,12 @@ export function makePlot(container, opts) {
       const t = svgEl('text', { x: m.l - 5, y: Y + 4, 'text-anchor': 'end' }, gAxes); t.textContent = yf(v);
     }
     svgEl('path', { d: `M${m.l},${m.t}V${H - m.b}H${W - m.r}`, class: 'axis' }, gAxes);
-    if (opts.xlabel) { const t = svgEl('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, gAxes); t.textContent = opts.xlabel; }
+    if (opts.xlabel) { const t = svgEl('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, gAxes); setSubText(t, opts.xlabel); }
     if (opts.ylabel) {
       const t = svgEl('text', { x: 0, y: 0, 'text-anchor': 'middle', transform: `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)` }, gAxes);
-      t.textContent = opts.ylabel;
+      setSubText(t, opts.ylabel);
     }
-    if (opts.title) { const t = svgEl('text', { x: m.l, y: 14, class: 'ttl' }, gAxes); t.textContent = opts.title; }
+    if (opts.title) { const t = svgEl('text', { x: m.l, y: 14, class: 'ttl' }, gAxes); setSubText(t, opts.title); }
   }
 
   // A polyline path whose data can be replaced; NaN values break the line.

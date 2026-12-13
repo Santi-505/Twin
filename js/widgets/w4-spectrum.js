@@ -62,7 +62,7 @@ export function mount(root) {
     { key: 'mix', label: 'the line nearer ν<sub>r</sub> is' },
   ]);
   const r2 = el('div', { class: 'row' }); root.appendChild(r2);
-  button(r2, 'Reset (n_g = 1)', () => { s.set(1); update(); });
+  button(r2, 'Reset (n<sub>g</sub> = 1)', () => { s.set(1); update(); });
 
   const N = 1201;
   function update() {

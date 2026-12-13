@@ -78,7 +78,7 @@ export function slider(parent, o) {
 export function chips(parent, list, { label } = {}) {
   const box = el('div', { class: 'chips', role: 'group', 'aria-label': label || 'Presets' });
   const btns = list.map((c) => {
-    const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', text: c.label });
+    const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', html: c.label });
     b.addEventListener('click', () => {
       btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       c.onClick();

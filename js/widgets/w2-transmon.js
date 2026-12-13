@@ -26,8 +26,8 @@ export function mount(root) {
   const note = el('p', { class: 'caption', html: NOTES[0] });
   const ch = chips(root, [
     { label: 'Qubit on resonance', onClick: () => { ratio.set(RES); note.innerHTML = NOTES[0]; update(); } },
-    { label: 'Largest E_J (Φ_b = 0)', onClick: () => { ratio.set(PAPER_MAX); note.innerHTML = NOTES[1]; update(); } },
-    { label: 'Transmon (E_J ≫ E_C)', onClick: () => { ratio.set(50); note.innerHTML = NOTES[2]; update(); } },
+    { label: 'Largest E<sub>J</sub> (Φ<sub>b</sub> = 0)', onClick: () => { ratio.set(PAPER_MAX); note.innerHTML = NOTES[1]; update(); } },
+    { label: 'Transmon (E<sub>J</sub> ≫ E<sub>C</sub>)', onClick: () => { ratio.set(50); note.innerHTML = NOTES[2]; update(); } },
   ], { label: 'W2 presets' });
   root.appendChild(note);
   const ro = readouts(root, [
