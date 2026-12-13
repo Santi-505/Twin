@@ -34,7 +34,7 @@ export const reducedMotion = () => window.matchMedia && window.matchMedia('(pref
  * For log sliders min/max/value are real values; the input runs on log10.
  */
 export function slider(parent, o) {
-  const id = nextId('s');
+  const id = nextId('rng-');
   const wrap = el('div', { class: `slider ${o.cls || ''}` });
   const label = el('label', { for: id, html: o.label });
   const out = el('output', { for: id, 'aria-live': 'off' });
