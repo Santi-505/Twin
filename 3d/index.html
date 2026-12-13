@@ -19,98 +19,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Circuit QED Chip 3D</title>
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/tokens.css">
+<meta name="theme-color" content="#E4D8C0">
 <script>if(window.self!==window.top)document.documentElement.classList.add('embed')</script>
 <style>
-/* VOICE work: a lab reference model for a poster on Wallraff et al. 2004
-   IDEA the chip under a microscope: Fig. 1a-c of the paper made walkable, from the 10 mm die down to the junction
-   PICTURE true-scale 3D die (Nb on oxidized Si, false-blue Al box as in Fig. 1c) with live standing wave
-   COLOUR microscope-dark stage, niobium beige-silver, substrate green, Fig. 1 red and blue as working colours
-   TYPE Inter Tight 700 + Inter
-   LAYOUT laptop: header row, 3D stage left, parts/physics panel right; phone: title, stage, panel stacked */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#0b1011);--panel:light-dark(#ffffff,#121a1b);--ink:light-dark(#0f1a1b,#e6eeec);--mute:light-dark(#566566,#9db0ad);--line:light-dark(#dde2de,#253234);--soft:light-dark(#f0f3f1,#182224);--red:light-dark(#cf3434,#ff6b63);--blue:light-dark(#2a58c8,#86a6ff);--nb:#cbbd9f}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* Styled like the twin's poster-clarifications page: kraft paper, cream panels with an ink
+   border and a hard red offset shadow, Bricolage Grotesque headings, DM Sans text,
+   teal = photon / resonator, red = qubit. Colours and fonts come from ../css/tokens.css. */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--font-body);overflow:hidden}
 button{font:inherit;color:inherit}
-.app{display:grid;height:100%;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:auto minmax(0,1fr)}
-header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;padding:14px max(2vw,16px) 12px;border-bottom:1px solid var(--line)}
-h1{font:700 clamp(22px,2.4vw,32px)/1.05 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
-.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
-.back{display:inline-flex;align-items:center;min-height:36px;margin:-6px 0 4px -2px;padding:0 10px 0 2px;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;border-radius:8px}
-.back:hover{background:var(--soft)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--photon);outline-offset:2px}
+.app{display:grid;height:100%;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:auto minmax(0,1fr);gap:18px;padding:0 18px 18px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;padding:16px 2px 4px}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--photon);margin:0 0 4px}
+h1{font:800 clamp(26px,3vw,36px)/1.1 var(--font-head);letter-spacing:-.01em;margin:0;text-shadow:var(--misregistration);text-wrap:balance}
+.sub{color:var(--ink-muted);font-size:15px;margin:6px 0 0;max-width:62ch}
+.back{display:inline-flex;align-items:center;min-height:var(--tap);margin:0 0 4px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:22px;background:var(--paper);color:var(--ink);font-weight:600;font-size:14.5px;text-decoration:none}
+.back:hover{background:var(--panel)}
 .views{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
-.chip:hover{border-color:var(--mute)}
-.chip:focus-visible,.tog:focus-visible,.part:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip kbd{font:600 11px Inter,system-ui,sans-serif;opacity:.55}
-.stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 45% 35%,#26363a 0%,#121b1d 55%,#070b0c 100%);touch-action:pan-y}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-.stage canvas:active{cursor:grabbing}
+.chip{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:22px;padding:0 14px;min-height:var(--tap);cursor:pointer;font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.chip:hover{background:var(--panel)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.chip kbd{font:600 11px var(--font-body);opacity:.55}
+.stage{position:relative;overflow:hidden;background:var(--panel);border:var(--panel-border);border-radius:var(--panel-radius);box-shadow:var(--panel-shadow);touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font:500 13px/1 Inter,system-ui,sans-serif;color:#eef4f2;padding:6px 9px 6px 20px;border-radius:7px;background:rgba(10,16,18,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(4px);transition:opacity .25s,background .2s}
-.lbl::before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--nb);box-shadow:0 0 0 2px rgba(0,0,0,.45)}
-.lbl.q::before{background:#7d9cff}
-.lbl:hover{background:rgba(20,30,34,.92)}
-.lbl.sel{background:#b92f2f;border-color:#ff8a80}
-.lbl.sel::before{background:#fff}
-.hud{position:absolute;pointer-events:none;color:#dfe8e6;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
-.where{left:12px;top:12px;display:grid;gap:2px;background:rgba(10,16,18,.62);padding:8px 12px;border-radius:9px;text-shadow:none}
-.where b{font:600 15px "Inter Tight",Inter,system-ui,sans-serif;color:#fff}
-.scale{left:12px;bottom:12px;display:grid;gap:4px;background:rgba(10,16,18,.62);padding:9px 12px 8px;border-radius:9px;text-shadow:none}
-.bar{height:6px;border:2px solid #fff;border-top:0;width:100px;transition:width .15s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font:600 13px/1 var(--font-body);color:var(--ink);padding:6px 9px 6px 20px;border-radius:6px;background:var(--paper);border:1.5px solid var(--ink);transition:opacity .25s}
+.lbl::before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--photon)}
+.lbl.q::before{background:var(--qubit)}
+.lbl:hover{background:var(--panel)}
+.lbl.sel{background:var(--qubit);border-color:var(--qubit);color:var(--cream)}
+.lbl.sel::before{background:var(--cream)}
+.hud{position:absolute;pointer-events:none;color:var(--ink);font-size:13.5px}
+.where{left:12px;top:12px;display:grid;gap:2px;background:var(--paper);border:1.5px solid var(--ink);padding:7px 11px;border-radius:6px}
+.where b{font:700 16px var(--font-head);color:var(--ink)}
+.where span{color:var(--ink-muted)}
+.scale{left:12px;bottom:12px;display:grid;gap:4px;background:var(--paper);border:1.5px solid var(--ink);padding:8px 11px 7px;border-radius:6px}
+.bar{height:6px;border:2px solid var(--ink);border-top:0;width:100px;transition:width .15s}
 .toggles{position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:end;gap:6px;max-width:calc(100% - 190px)}
-.tog{border:1px solid rgba(255,255,255,.2);background:rgba(10,16,18,.7);color:#dfe8e6;border-radius:999px;min-height:36px;padding:0 13px;font-size:13px;font-weight:500;cursor:pointer;backdrop-filter:blur(4px)}
-.tog[aria-pressed=true]{background:#eef4f2;color:#0b1011;border-color:#eef4f2}
-.tip{position:absolute;pointer-events:none;background:#fff;color:#0b1011;font-size:13px;font-weight:600;padding:5px 9px;border-radius:6px;opacity:0;transition:opacity .12s;white-space:nowrap}
-.tour{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 32px));background:rgba(10,16,18,.82);color:#eef4f2;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;opacity:0;transition:opacity .35s;pointer-events:none}
+.tog{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:22px;min-height:36px;padding:0 13px;font-size:13.5px;font-weight:600;cursor:pointer}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--cream);font-size:13px;font-weight:600;padding:5px 9px;border-radius:6px;opacity:0;transition:opacity .12s;white-space:nowrap}
+.tour{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:var(--panel-radius);box-shadow:4px 4px 0 var(--qubit);padding:10px 14px;font-size:14.5px;line-height:1.45;opacity:0;transition:opacity .35s;pointer-events:none}
 .tour.on{opacity:1}
-.tour b{color:#fff}
-aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
-.tab{flex:1;border:0;background:none;min-height:46px;font-weight:600;font-size:15px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent}
-.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
-.pane{overflow-y:auto;padding:18px 18px 28px;flex:1;min-height:0}
+.tour b{color:var(--ink)}
+aside{background:var(--panel);border:var(--panel-border);border-radius:var(--panel-radius);box-shadow:var(--panel-shadow);display:flex;flex-direction:column;min-height:0}
+.pane{overflow-y:auto;padding:18px 18px 24px;flex:1;min-height:0}
 .pane[hidden]{display:none}
-.card h2{font:700 24px/1.1 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
-.tag{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:12px}
-.card p{margin:0 0 10px;font-size:15px}
-.card h3{font:600 13px Inter,system-ui,sans-serif;color:var(--mute);margin:14px 0 4px}
-.facts{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.card h2{font:800 24px/1.15 var(--font-head);letter-spacing:-.01em;margin:0 0 4px}
+.tag{display:inline-block;font-size:13.5px;color:var(--ink-muted);margin-bottom:12px}
+.card p{margin:0 0 10px;font-size:15.5px}
+.card h3{font:700 14px var(--font-head);color:var(--photon);margin:14px 0 4px}
+.facts{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
 .facts td{border-top:1px solid var(--line);padding:6px 0;vertical-align:top}
-.facts td:first-child{color:var(--mute);padding-right:12px;width:44%}
+.facts td:first-child{color:var(--ink-muted);padding-right:12px;width:44%}
 .facts td:last-child{font-variant-numeric:tabular-nums}
-.go{margin-top:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
+.go{margin-top:12px;border:2px solid var(--ink);background:var(--ink);color:var(--cream);border-radius:22px;min-height:var(--tap);padding:0 16px;font-weight:700;cursor:pointer}
 .groups{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
-.groups h4{font:600 13px Inter,system-ui,sans-serif;color:var(--mute);margin:12px 0 6px}
-.part{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:8px;min-height:40px;padding:4px 8px;cursor:pointer;font-size:15px}
-.part:hover{background:var(--soft)}
-.part[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--red)}
-.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.2)}
-.part small{margin-left:auto;color:var(--mute);font-size:13px}
-.ctl{margin:4px 0 16px}
-.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px}
-.ctl output{font-variant-numeric:tabular-nums;color:var(--blue)}
-input[type=range]{width:100%;height:32px;accent-color:var(--red);cursor:pointer}
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 16px}
-.presets .chip{min-height:36px;font-size:13px}
-.fig{position:relative;height:170px;border:1px solid var(--line);border-radius:8px;margin:6px 0 4px;background:var(--panel)}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.cap{font-size:13px;color:var(--mute);margin:0 0 14px}
-.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.read div{background:var(--soft);border-radius:8px;padding:8px 10px}
-.read span{display:block;font-size:13px;color:var(--mute)}
-.read b{font:600 17px "Inter Tight",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.regime{font-size:15px;margin:0 0 6px;font-weight:600}
-.note{font-size:13px;color:var(--mute);margin-top:14px}
-.nogl{position:absolute;inset:0;display:none;place-items:center;color:#fff;padding:24px;text-align:center}
+.groups h4{font:700 15px var(--font-head);color:var(--ink);margin:14px 0 6px}
+.part{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:6px;min-height:var(--tap);padding:4px 8px;cursor:pointer;font-size:15px}
+.part:hover{background:var(--paper)}
+.part[aria-current=true]{background:var(--qubit-soft);box-shadow:inset 3px 0 0 var(--qubit)}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid var(--ink)}
+.part small{margin-left:auto;color:var(--ink-muted);font-size:13px}
+.nogl{position:absolute;inset:0;display:none;place-items:center;color:var(--ink);padding:24px;text-align:center}
 @media(max-width:860px){
 body{overflow:auto}
-.app{display:block;height:auto}
-.stage{height:62svh;min-height:380px}
-aside{border-left:0;border-top:1px solid var(--line)}
+.app{display:block;height:auto;padding:0 14px 24px}
+.stage{height:62svh;min-height:380px;margin-top:12px}
+aside{margin-top:22px}
 .pane{overflow:visible}
 .views{margin-left:0}
 .toggles{max-width:calc(100% - 24px);top:12px;bottom:auto}
@@ -118,19 +99,14 @@ aside{border-left:0;border-top:1px solid var(--line)}
 }
 @media(max-width:520px){.chip kbd{display:none}.where{display:none}}
 @media(prefers-reduced-motion:reduce){.lbl,.tour,.bar{transition:none}}
-/* Embedded in the digital twin: stage and view buttons only */
+/* Embedded in an iframe: stage and view buttons only */
 .embed body{overflow:hidden}
-.embed .app{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-.embed header{padding:6px 8px;border-bottom:0;background:#0b1011}
-.embed header>div:first-child,.embed aside,.embed .where,.embed .chip kbd{display:none}
+.embed .app{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;gap:0}
+.embed header{padding:6px 8px}
+.embed header>div:first-child,.embed aside,.embed .where,.embed .chip kbd,.embed .toggles,.embed #exT{display:none}
 .embed .views{margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}
-.embed .views::-webkit-scrollbar{display:none}
-.embed .chip{flex:0 0 auto;min-height:34px;padding:0 11px;font-size:13px;background:#121a1b;color:#e6eeec;border-color:#253234}
-.embed .chip[aria-pressed=true]{background:#e6eeec;color:#0b1011;border-color:#e6eeec}
-.embed .stage{height:auto;min-height:0}
-.embed .toggles,.embed #exT{display:none}
-.embed .scale{left:8px;bottom:8px;padding:6px 9px}
-.embed .tour{bottom:56px;font-size:13px}
+.embed .chip{flex:0 0 auto;min-height:34px;padding:0 11px;font-size:13px}
+.embed .stage{height:auto;min-height:0;border-radius:0;box-shadow:none;border-width:2px 0 0}
 </style>
 </head>
 <body>
@@ -138,6 +114,7 @@ aside{border-left:0;border-top:1px solid var(--line)}
 <header>
 <div>
 <a class="back" href="../">← Start page</a>
+<p class="eyebrow">QUANT-400 · EPFL · Digital twin</p>
 <h1>The Wallraff 2004 circuit QED chip</h1>
 <p class="sub">Strong coupling of a single photon to a superconducting qubit, Nature 431, 162 (2004). True-scale model built from Fig. 1 and the text.</p>
 </div>
@@ -178,7 +155,7 @@ const H=(Glen+8*RB+2*RC-PI*RC-4*PI*RB)/8;
 
 /* ---------- parts ---------- */
 const PARTS={
-substrate:{n:'Silicon chip',g:'Chip',c:'#2f5d52',v:'chip',tag:'Substrate, oxidized Si',fig:'Fig. 1a',
+substrate:{n:'Silicon chip',g:'Chip',c:'#3b4a46',v:'chip',tag:'Substrate, oxidized Si',fig:'Fig. 1a',
 what:'A 10 × 3 mm² oxidized silicon die. Everything else is a thin film patterned on top of it.',
 does:'Low-loss dielectric that holds the microwave field. Its permittivity sets the wave speed along the waveguide and so, with the length l, the resonance frequency.',
 f:[['Size','10 × 3 mm²'],['Surface','thermally oxidized'],['Thickness','not given (drawn 0.4 mm)']]},
@@ -190,11 +167,11 @@ resonator:{n:'Resonator',g:'Cavity',c:'#d8c9a6',v:'meander',tag:'Coplanar wavegu
 what:'A 10 µm niobium centre strip, meandered to fit l = 24 mm on the chip and cut at each end by a finger capacitor.',
 does:'The cavity. Near its full-wave (l = λ) resonance it is an LC oscillator, H_r = ħω_r(a†a + ½). The tiny cross-section gives a mode volume of about 10⁻⁶ λ³, so the vacuum alone gives V_rms ≈ 1 µV and E_rms ≈ 0.2 V/m in the gap, about 100 times the field of the 3D cavities of atomic cavity QED.',
 f:[['Length l','24 mm'],['ν_r','6.044 GHz'],['Impedance Z','50 Ω'],['Width / gap','10 µm / 5 µm'],['Loaded Q','≈ 10⁴ (Fig. 2b)'],['κ/2π','0.8 MHz (Fig. 4a)'],['Internal Q','≈ 10⁶'],['Thermal photons','n < 0.06 at T < 100 mK']]},
-cin:{n:'Input capacitor C_in',g:'Cavity',c:'#e0a43a',v:'cap',tag:'Interdigitated finger gap',fig:'Fig. 1b',
+cin:{n:'Input capacitor C_in',g:'Cavity',c:'#00707a',v:'cap',tag:'Interdigitated finger gap',fig:'Fig. 1b',
 what:'A break in the centre strip shaped as two interlocking fingers, about 100 µm long.',
 does:'Lets the probe tone into the cavity. Finger length and spacing set the coupling and so the loaded Q: photons leak out through C_in and C_out at κ = ω_r/Q, the main loss. The d.c. gate voltage V_g also arrives through this port.',
 f:[['Finger overlap','≈ 100 µm (Fig. 1b scale bar)'],['Sets','coupled Q and κ'],['Photon lifetime','T_r = 1/κ > 100 ns at Q ≈ 10⁴']]},
-cout:{n:'Output capacitor C_out',g:'Cavity',c:'#e0a43a',v:'capR',tag:'Interdigitated finger gap',fig:'Fig. 1b',
+cout:{n:'Output capacitor C_out',g:'Cavity',c:'#00707a',v:'capR',tag:'Interdigitated finger gap',fig:'Fig. 1b',
 what:'Same finger capacitor at the far end of the resonator.',
 does:'Lets the transmitted signal leave toward the circulator, HEMT amplifier and mixer that measure amplitude T and phase φ.',
 f:[['Finger overlap','≈ 100 µm'],['Leads to','circulator (100 mK), amplifier (1 K)']]},
@@ -206,15 +183,15 @@ feedOut:{n:'Output line and pad',g:'Cavity',c:'#9c8f72',v:'launchR',tag:'50 Ω f
 what:'The mirror-image line from C_out to the right edge.',
 does:'Carries the transmitted microwave to the read-out chain: circulator, HEMT amplifier at 1 K, then a mixer at room temperature.',
 f:[['Pad width','≈ 0.5 mm'],['Read-out','T and φ of transmitted beam']]},
-island:{n:'Island',g:'Cooper pair box',c:'#7393e6',v:'qubit',tag:'Aluminium, e-beam lithography',fig:'Fig. 1c',
+island:{n:'Island',g:'Cooper pair box',c:'#c42d29',v:'qubit',tag:'Aluminium, e-beam lithography',fig:'Fig. 1c',
 what:'A long, thin Al strip (about 6 × 0.2 µm from Fig. 1c) parallel to the centre strip, about 1 µm from its edge, at the resonator midpoint.',
 does:'Holds the excess Cooper pairs. Its total capacitance C_Σ sets E_C = e²/2C_Σ, and the gate charge n_g = V_g C_g*/e sets E_el = 4E_C(1 − n_g). It sits at a voltage antinode of the full-wave mode, where coupling is strongest.',
 f:[['E_C / h','5.2 GHz'],['Position','field antinode, l/2'],['n_g','set by V_g on the input port']]},
-reservoir:{n:'Reservoir',g:'Cooper pair box',c:'#5878c9',v:'qubit',tag:'Aluminium, double-angle evaporation',fig:'Fig. 1c',
+reservoir:{n:'Reservoir',g:'Cooper pair box',c:'#a8302c',v:'qubit',tag:'Aluminium, double-angle evaporation',fig:'Fig. 1c',
 what:'A much larger Al electrode, half in the gap and half lying on the ground plane.',
 does:'Supplies the Cooper pairs that tunnel on and off the island. It is coupled to the ground plane it overlaps.',
 f:[['Size','≈ 10 × 5 µm (Fig. 1c)'],['Overlaps','lower Nb ground plane']]},
-junction:{n:'Josephson junctions',g:'Cooper pair box',c:'#ff8f6b',v:'junction',tag:'Al / AlOx / Al tunnel junctions, ×2',fig:'Fig. 1c',
+junction:{n:'Josephson junctions',g:'Cooper pair box',c:'#d24a44',v:'junction',tag:'Al / AlOx / Al tunnel junctions, ×2',fig:'Fig. 1c',
 what:'Two submicrometre tunnel junctions where fingers from the reservoir overlap the island. Made by double-angle evaporation: two Al layers with an oxide barrier between.',
 does:'The non-linear element. Cooper-pair tunnelling couples charge states n and n + 2 and opens a gap E_J at n_g = 1, so the box becomes a two-level artificial atom, H_a = −(E_el σ_x + E_J σ_z)/2.',
 f:[['E_J,max / h','8.0 GHz'],['E_J,max','hΔ_Al / 8e²R_J'],['Junction size','submicrometre']]},
@@ -222,15 +199,15 @@ loop:{n:'Flux loop',g:'Cooper pair box',c:'#f2c14e',v:'qubit',tag:'Split junctio
 what:'The loop closed by the island, both junctions and the reservoir.',
 does:'Flux from an external coil tunes E_J = E_J,max cos(πΦ_b) in situ, periodic in one flux quantum. This is the knob that tunes the qubit into resonance (Φ_b ≈ 0.23 at n_g = 1 from the paper’s numbers).',
 f:[['Area','≈ 2.4 × 1.3 µm (Fig. 1c)'],['Period','Φ_0 = h/2e'],['Tunes','E_J, so ν_a']]},
-cg:{n:'Coupling capacitance C_g',g:'Cooper pair box',c:'#e06666',v:'qubit',tag:'Island to centre strip',fig:'Fig. 2a',
+cg:{n:'Coupling capacitance C_g',g:'Cooper pair box',c:'#f6ded6',v:'qubit',tag:'Island to centre strip',fig:'Fig. 2a',
 what:'The capacitance across the ≈ 1 µm space between the island and the centre conductor.',
 does:'Sets the dipole coupling ħg = eV_rms C_g/C_Σ. Measured g/2π = 5.8 MHz is larger than κ/2π = 0.8 MHz and γ/2π = 0.7 MHz, which is the strong-coupling condition g > [γ, κ].',
 f:[['g/2π','5.8 MHz'],['Vacuum Rabi 2g/2π','11.6 MHz'],['Dipole vs alkali atom','≈ 10⁴ larger']]},
-marks:{n:'Alignment marks',g:'Context',c:'#5d8f84',v:'cap',tag:'Square openings in the ground plane',fig:'Fig. 1a, b',
+marks:{n:'Alignment marks',g:'Context',c:'#d3c6ac',v:'cap',tag:'Square openings in the ground plane',fig:'Fig. 1a, b',
 what:'Small squares cut in the niobium around each capacitor and around the qubit site.',
 does:'Most likely registration marks for aligning the e-beam qubit step to the optically patterned resonator. The paper does not say.',
 f:[['Size','≈ 10 µm'],['Spacing','≈ 110 µm square (Fig. 1b)']]},
-label:{n:'Notches and sample label',g:'Context',c:'#8aa39b',v:'labelV',tag:'Orientation aids',fig:'Fig. 1a',
+label:{n:'Notches and sample label',g:'Context',c:'#c9bb9c',v:'labelV',tag:'Orientation aids',fig:'Fig. 1a',
 what:'Notches on both long edges line up with the two capacitors and the qubit site. "002" identifies the sample.',
 does:'Help find the hidden features under an optical microscope or when mounting. Not discussed in the paper.',
 f:[['Notch positions','x of C_in, qubit, C_out']]},
@@ -274,7 +251,7 @@ const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<1.5,alpha:tru
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=0.66;
+renderer.toneMappingExposure=0.85;
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const pm=new THREE.PMREMGenerator(renderer);
@@ -286,23 +263,23 @@ controls.enableDamping=true;controls.dampingFactor=0.09;controls.screenSpacePann
 controls.minDistance=0.6;controls.maxDistance=45000;controls.maxPolarAngle=PI*0.78;
 controls.enableRotate=false;controls.enableZoom=false;controls.enablePan=false;
 renderer.domElement.style.touchAction='pan-y';
-scene.add(new THREE.HemisphereLight(0xdfeeff,0x1a2224,0.15));
+scene.add(new THREE.HemisphereLight(0xf3ecdd,0x4c5853,0.35));
 const key=new THREE.DirectionalLight(0xfff6e8,1.0);key.position.set(-0.6,-1,1.4);scene.add(key);
 const rim=new THREE.DirectionalLight(0x9fc4ff,0.5);rim.position.set(1,1.2,0.6);scene.add(rim);
 
 const M=(c,mt,ro,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:mt,roughness:ro},o));
 const MAT={
-substrate:M(0x174a3e,0.0,0.62,{envMapIntensity:0.16}),
+substrate:M(0x3b4a46,0.0,0.62,{envMapIntensity:0.16}),
 side:M(0x172224,0.1,0.75,{envMapIntensity:0.14}),
 ground:M(0x7d7563,0.8,0.42,{envMapIntensity:0.25}),
 resonator:M(0x8a8169,0.8,0.36,{envMapIntensity:0.27}),
 feedIn:M(0x7d7563,0.8,0.42,{envMapIntensity:0.25}),
 feedOut:M(0x7d7563,0.8,0.42,{envMapIntensity:0.25}),
-island:M(0x3f63c9,0.15,0.45,{envMapIntensity:0.18}),
-reservoir:M(0x3557b5,0.15,0.5,{envMapIntensity:0.18}),
-rim:M(0x7f9cf0,0.15,0.45,{envMapIntensity:0.18}),
-junction:M(0x6585e6,0.15,0.42,{envMapIntensity:0.18}),
-oxide:M(0xff8f6b,0.1,0.5,{emissive:0xff6a3d,emissiveIntensity:0.6}),
+island:M(0xc42d29,0.15,0.45,{envMapIntensity:0.18}),
+reservoir:M(0xa8302c,0.15,0.5,{envMapIntensity:0.18}),
+rim:M(0xd9655f,0.15,0.45,{envMapIntensity:0.18}),
+junction:M(0xd24a44,0.15,0.42,{envMapIntensity:0.18}),
+oxide:M(0x1f2f2c,0.1,0.5,{emissive:0x1f2f2c,emissiveIntensity:0.2}),
 coil:M(0xb86a35,0.8,0.4,{envMapIntensity:0.23})
 };
 const pickables=[];
@@ -368,7 +345,7 @@ tag.position.set(3850,-900,0);scene.add(addPick(tag,'label'));
 }
 /* soft shadow under chip */
 {
-const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
+const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(31,47,44,.28)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
 const s=new THREE.Mesh(new THREE.PlaneGeometry(17000,8000),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.position.z=-T_SI-2600;scene.add(s);
 }
 
@@ -389,7 +366,7 @@ al_(rect(x-0.1,x+0.1,-6.0,-5.78),MAT.junction,'junction',[0,1,0.004],T_AL2);
 });
 /* overlays: halos & pick zones */
 const HALO={};
-const haloMat=()=>new THREE.MeshBasicMaterial({color:0xff5a4f,transparent:true,opacity:0.35,depthWrite:false,side:THREE.DoubleSide});
+const haloMat=()=>new THREE.MeshBasicMaterial({color:0xc42d29,transparent:true,opacity:0.35,depthWrite:false,side:THREE.DoubleSide});
 function halo(id,geo,pos,pickHidden){const m=new THREE.Mesh(geo,haloMat());m.position.set(...pos);m.visible=false;m.renderOrder=5;scene.add(m);(HALO[id]=HALO[id]||[]).push(m);if(pickHidden!==false)addPick(m,id,true);return m}
 halo('cin',new THREE.BoxGeometry(LF+14,14,1),[-XC,0,0]);
 halo('cout',new THREE.BoxGeometry(LF+14,14,1),[XC,0,0]);
@@ -404,8 +381,8 @@ function arrowGeo(){const g1=new THREE.CylinderGeometry(0.05,0.05,0.72,10);g1.tr
 const AG=arrowGeo();
 function arrow(color){const g=new THREE.Group();const m=new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity:0.9});AG.forEach(geo=>g.add(new THREE.Mesh(geo,m)));scene.add(g);return g}
 const EF=[];
-[-13,-10,-7,7,10,13].forEach(x=>EF.push({g:arrow(0xffb347),x,y:-7.5,s:-1}));
-[-12,-8,-4,0,4,8,12].forEach(x=>EF.push({g:arrow(0xffb347),x,y:7.5,s:1}));
+[-13,-10,-7,7,10,13].forEach(x=>EF.push({g:arrow(0x00707a),x,y:-7.5,s:-1}));
+[-12,-8,-4,0,4,8,12].forEach(x=>EF.push({g:arrow(0x00707a),x,y:7.5,s:1}));
 const FX=[-0.55,0,0.55].map(x=>{const g=arrow(0xf2c14e);g.position.set(x,-6.65,0);g.rotation.x=PI/2;return g});
 const coil=new THREE.Group();
 for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(2700,46,10,120),MAT.coil);t.position.z=-T_SI-500-k*120;coil.add(t)}
@@ -422,8 +399,8 @@ rib.setIndex(idx);rib.setAttribute('position',new THREE.BufferAttribute(rp,3));r
 const ribbon=new THREE.Mesh(rib,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false}));
 ribbon.frustumCulled=false;ribbon.renderOrder=4;scene.add(ribbon);
 const baseG=new THREE.BufferGeometry();const bp=new Float32Array(NR*3);baseG.setAttribute('position',new THREE.BufferAttribute(bp,3));
-const base=new THREE.Line(baseG,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.35}));base.frustumCulled=false;scene.add(base);
-const CP=new THREE.Color(0xff6b4a),CM=new THREE.Color(0x4aa8ff);
+const base=new THREE.Line(baseG,new THREE.LineBasicMaterial({color:0x1f2f2c,transparent:true,opacity:0.35}));base.frustumCulled=false;scene.add(base);
+const CP=new THREE.Color(0x00707a),CM=new THREE.Color(0x4c5853);
 
 /* probe tone sprites */
 const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,200,120,.9)');g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
@@ -556,11 +533,11 @@ const zt=T_NB*ex;
 Object.values(HALO).flat().forEach(h=>h.position.z=zt+(h.geometry.type==='BoxGeometry'?0:0.002*d));
 loopFill.position.z=(T_AL1+0.001)*ex;loopFill.visible=S.flux||S.sel==='loop';
 const pulse=0.5+0.5*Math.sin(now*0.006);
-if(S.sel){(MATOF[S.sel]||[]).forEach(m=>{if(m!==MAT.oxide){m.emissive.setHex(0xff3b30);m.emissiveIntensity=0.18+0.32*pulse}});(HALO[S.sel]||[]).forEach(h=>{h.visible=true;h.material.opacity=0.25+0.35*pulse})}
+if(S.sel){(MATOF[S.sel]||[]).forEach(m=>{if(m!==MAT.oxide){m.emissive.setHex(0xc42d29);m.emissiveIntensity=0.18+0.32*pulse}});(HALO[S.sel]||[]).forEach(h=>{h.visible=true;h.material.opacity=0.25+0.35*pulse})}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ph=reduce?1:Math.cos(now*0.0035);
 /* island glow with resonance */
-if(S.sel!=='island'){MAT.island.emissive.setHex(0x4f7bff);MAT.island.emissiveIntensity=0.55*resW*(0.6+0.4*Math.abs(ph))}
+if(S.sel!=='island'){MAT.island.emissive.setHex(0xc42d29);MAT.island.emissiveIntensity=0.55*resW*(0.6+0.4*Math.abs(ph))}
 /* ribbon */
 ribbon.visible=base.visible=S.wave;
 if(S.wave){const A=Math.min(420,Math.max(0.25,0.032*d)),zb=zt+A*1.25;

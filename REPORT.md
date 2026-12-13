@@ -82,6 +82,8 @@ The single long page was split up because it repeated too much of the poster:
 - Clarifications: the timeline (section 1), 3.6 (decay rates: W6, the Bloch sphere W9, D7 and the regime map W7) and every “What to say if asked” box are removed, together with the results Q&A block. Their widget files are deleted.
 - W4 is now one widget for Fig. 4: an n<sub>g</sub> slider drives a Fig. 4c-style avoided crossing (left) and the transmission (right, Fig. 4a, b axes). The separate Fig. 4c block is merged into it.
 
+**3D restyle (13 December 2026):** the 3D page now uses the twin's tokens and fonts (`../css/tokens.css`): kraft background, cream panels with an ink border and a red offset shadow, Bricolage/DM Sans, and the poster's eyebrow and title. In the scene the Cooper pair box is red (qubit) instead of the paper's false-colour blue, and the standing wave and field arrows are teal (photon).
+
 Earlier sections of this report describe the first build; where they mention the poster map, figure crops or the collapsed poster text, those parts no longer exist.
 
 ## 4. Decisions (choices the spec left open)
