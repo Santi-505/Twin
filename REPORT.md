@@ -158,3 +158,7 @@ QR code: done (`assets/qr.svg`, `assets/qr.png`). To regenerate, open `http://lo
 ## Removal of 2.1 (13 December 2026)
 
 - Section 2.1 "Why solid state? Anharmonicity" was deleted at the presenters' request: they judged its claim not true. Section 2 now holds only the schematic toggle. The W2 preset note no longer points to 2.1, and the deep-link list in README.md now matches the ids on the page.
+
+## 3D view tabs show their explanation (13 December 2026)
+
+- Clicking a view tab (or keys 1–6) now shows that view's caption over the model and opens the matching part's card (Whole chip → overview, Input line → input line and pad, Capacitor → C_in, Meander → resonator, Cooper pair box → island, Junction → junctions), without a click on the model. Tapping the model hides the caption. On phones the page does not jump to the card.
