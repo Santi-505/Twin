@@ -23,7 +23,7 @@
 <svg aria-hidden="true" viewbox="0 0 22 26"><rect fill="var(--panel)" height="24" rx="2" stroke="var(--ink)" stroke-width="2" width="20" x="1" y="1"></rect><rect fill="var(--ink)" height="3" width="14" x="4" y="4.5"></rect><rect fill="var(--photon)" height="5" width="6" x="4" y="10"></rect><rect fill="var(--qubit)" height="5" width="6" x="12" y="10"></rect><rect fill="var(--ink-muted)" height="4" width="14" x="4" y="17.5"></rect></svg>
 <span class="txt">Home</span>
 </a>
-<a aria-label="Section 1: Timeline" data-sec="s1" href="#s1"><span>1</span></a>
+
 <a aria-label="Section 2: The main idea" data-sec="s2" href="#s2"><span>2</span></a>
 <a aria-label="Section 3: Setup and theory" data-sec="s3" href="#s3"><span>3</span></a>
 <a aria-label="Section 4: Results" data-sec="s4" href="#s4"><span>4</span></a>
@@ -34,62 +34,26 @@
 <header class="top">
 <p class="eyebrow">QUANT-400 · EPFL · Digital twin</p>
 <h1 class="h1-sm">Poster clarifications</h1>
-<p class="lead">For each part of the poster: an animation first, then <b>Learn more</b> for the maths and the questions you may be asked.</p>
+<p class="lead">For each part of the poster: an animation first, then <b>Learn more</b> for the maths.</p>
 <div class="row top-links"><a class="btn" href="./">← Start page</a><a class="btn" href="3d/index.html">3D chip</a></div>
 <nav aria-label="Sections" class="toc" id="map">
-<a href="#s1"><span class="badge sm">1</span>Timeline</a>
+
 <a href="#s2"><span class="badge sm">2</span>The main idea</a>
 <a href="#s3"><span class="badge sm">3</span>Setup and theory</a>
 <a href="#s4"><span class="badge sm">4</span>Results</a>
 </nav>
 </header>
 <main>
-<!-- ================= 1 Timeline ================= -->
-<section aria-labelledby="h-s1" class="panel" id="s1">
-<div class="sec-head"><span aria-hidden="true" class="badge">1</span><h2 id="h-s1">Timeline</h2></div>
 
-<article class="block" id="s1-tl">
 
-<div class="widget" data-widget="w1" id="w1"></div><button aria-controls="s1-tl-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
-<div class="more" hidden="" id="s1-tl-more">
-
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>What was new in 2004, if atoms had already shown vacuum Rabi splitting?</dt>
-<dd>The same physics with a circuit: an artificial atom that never leaves the cavity, fabricated by lithography and tuned in situ. It turned cavity QED into a building block for superconducting quantum processors.</dd>
-<dt>Is the 2025 Nobel Prize about this paper?</dt>
-<dd>No. It was awarded to Clarke, Devoret and Martinis for macroscopic quantum tunnelling and energy quantisation in an electric circuit, the effects that make a circuit behave like an atom in the first place.</dd>
-</dl>
-</div>
-</div>
-</article>
-</section>
 <!-- ================= 2 The main idea ================= -->
 <section aria-labelledby="h-s2" class="panel" id="s2">
 <div class="sec-head"><span aria-hidden="true" class="badge">2</span><h2 id="h-s2">The main idea: cavity QED on a chip</h2></div>
-
 <article class="block" id="s2-main"><h3>Atom in a cavity ↔ circuit on a chip</h3>
-
-
-
-
-
-
-
 <div class="widget" data-widget="schem"></div><button aria-controls="s2-main-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s2-main-more">
-
 <p>The two pictures are the same physics part for part: the mirrors that hold the photon become the two coupling capacitors \(C_{\rm in}\), \(C_{\rm out}\) that set \(\kappa\); the cavity mode becomes the standing voltage wave on the 24 mm line; the atom becomes the Cooper pair box, placed where the voltage of the mode is largest.</p>
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>Why not just use real atoms?</dt>
-<dd>The box’s dipole moment is up to ~10⁴ times an alkali atom’s and the vacuum field in the thin resonator ~100 times that of a 3D microwave cavity, so the coupling is large, and the atom never leaves the cavity. Everything is also tunable in situ, through the gate voltage and the flux, which real atoms do not allow.</dd>
-<dt>Where does the large vacuum field come from?</dt>
-<dd>The resonator confines the mode to a volume of ~10⁻⁶ cubic wavelengths, between a 10 µm centre conductor and ground planes 5 µm away. The vacuum voltage of about 1 µV across that gap gives about 0.2 V/m.</dd>
-</dl>
-</div>
+
 </div>
 <div class="schem-src" hidden=""><svg aria-label="Schematic: an atom (red) between two curved mirrors, inside the standing wave of the cavity's vacuum field (teal). Photons leak at rate kappa, the atom decays at rate gamma, and it flies through the cavity." id="schem-atom" role="img" viewbox="0 0 320 150">
 <g class="part mirror"><path d="M48 25 Q30 75 48 125 L58 125 Q42 75 58 25 Z" fill="var(--rail-before)" stroke="var(--ink)" stroke-width="1.2"></path><path d="M272 25 Q290 75 272 125 L262 125 Q278 75 262 25 Z" fill="var(--rail-before)" stroke="var(--ink)" stroke-width="1.2"></path></g>
@@ -126,33 +90,20 @@
 </svg></div></article>
 <article class="block" id="s2-1">
 <h3><span class="sub-num">2.1</span>Why solid state? Anharmonicity</h3>
-
 <p class="muted">Why only the lowest two levels of the box take part. The levels themselves, with E<sub>J</sub> and E<sub>C</sub>, are in 3.1.</p><button aria-controls="s2-1-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s2-1-more">
 <p>A harmonic oscillator has equal level spacing, so a resonant drive climbs the whole ladder. The Josephson junction is a nonlinear, lossless inductor that makes the spacing unequal, so the lowest two levels can be addressed alone.</p>
-
 <p class="note">Levels computed from the paper’s \(E_C\) = 5.2 GHz, \(E_J\) tuned to resonance. Convention: transmon papers write \(4E_C(\hat N - n_g^{T})^2\) with \(\hat N\) the number of Cooper pairs and \(n_g^{T} = n_g/2\); this page follows the paper, where \(n_g\) counts electrons, so the paper’s sweet spot \(n_g = 1\) is \(n_g^{T} = 1/2\).</p>
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>Is a Cooper pair box really an atom?</dt>
-<dd>It is a two-level system because of its anharmonicity: at the sweet spot the first transition is 6.0 GHz and the next 38.9 GHz. That is all the Jaynes–Cummings model needs: one two-level system and one mode.</dd>
-<dt>Why did the field move to the transmon?</dt>
-<dd>Raising \(E_J/E_C\) flattens the charge bands exponentially, so charge noise hardly moves the frequency, while the anharmonicity shrinks only slowly. Slide the levels plot in 3.1 to the right to see it.</dd>
-</dl>
-</div>
+
 </div>
 </article>
 </section>
 <!-- ================= 3 Setup and theory ================= -->
 <section aria-labelledby="h-s3" class="panel" id="s3">
 <div class="sec-head"><span aria-hidden="true" class="badge">3</span><h2 id="h-s3">Setup and theory</h2></div>
-
-
 <!-- 3.1 -->
 <article class="block" id="s3-1">
 <h3><span class="sub-num">3.1</span>The Cooper pair box</h3>
-
 <div class="widget" data-widget="w2" id="w2"></div><button aria-controls="s3-1-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s3-1-more">
 <div class="deriv" id="d1">
@@ -175,15 +126,7 @@
         \[\hat H_{\rm CPB} = E_C(\hat n - n_g)^2 - E_J\cos\hat\varphi = \sum_N E_C(2N - n_g)^2\,|N\rangle\langle N| - \frac{E_J}{2}\sum_N\big(|N\rangle\langle N+1| + |N+1\rangle\langle N|\big)\]
         <p class="meaning">Meaning: the gate voltage sets which charge state is cheapest, and tunnelling mixes neighbouring charge states.</p>
 </div>
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>Why two junctions?</dt>
-<dd>Two junctions in a loop form a SQUID, which behaves as one junction whose Josephson energy is tunable with the flux through the loop, \(E_J = E_{J,\max}|\cos(\pi\Phi_b)|\). That gives a second knob besides the gate voltage, used to bring the qubit into resonance with the cavity.</dd>
-<dt>What does \(n_g\) mean physically?</dt>
-<dd>It is the charge induced by the gate, in units of \(e\): \(n_g = C_g^{*}V_g/e\). At \(n_g = 1\) the states with 0 and 2 excess electrons cost the same charging energy, which is where the qubit lives.</dd>
-</dl>
-</div>
+
 </div>
 </article>
 <!-- 3.2 -->
@@ -212,21 +155,11 @@
 <p class="meaning">Meaning: two charge states mixed by tunnelling make a qubit, and at \(n_g = 1\) its frequency is flat in gate charge, so it is least sensitive to charge noise and most strongly coupled.</p>
 </div>
 
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>When does the two-level picture fail?</dt>
-<dd>Far from \(n_g = 1\): near \(n_g = 0\) or 2 another charge state becomes degenerate, as the thin exact levels in W3 show. It also fails when \(E_J\) becomes comparable to the gap to the next charge state, which at \(n_g = 1\) is about \(8E_C\) ≈ 42 GHz up.</dd>
-<dt>Why is the gap \(E_J\) at \(n_g = 1\)?</dt>
-<dd>There the two charge states are degenerate, \(E_{\rm el} = 0\), so the splitting is set entirely by tunnelling: \(E_a = E_J\). Tuning the flux therefore tunes the qubit at the sweet spot.</dd>
-</dl>
-</div>
 </div>
 </article>
 <!-- 3.3 -->
 <article class="block" id="s3-3">
 <h3><span class="sub-num">3.3</span>Quantizing the resonator</h3>
-
 <p class="muted">Why the 24 mm line is a single quantum oscillator, and where V<sub>rms</sub> ≈ 1 µV and n̄ ≈ 0.06 come from (D3).</p><button aria-controls="s3-3-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s3-3-more">
 <div class="deriv" id="d3">
@@ -247,21 +180,12 @@
 </ol>
 <p class="meaning">Meaning: the resonator is a single quantum harmonic oscillator, cold enough to sit in its ground state, whose vacuum alone puts about a microvolt of voltage noise on the centre conductor.</p>
 </div>
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>Why a full-wave resonator, and why is the box in the middle?</dt>
-<dd>The box sits at a voltage antinode of the mode, where the coupling is largest. For the full-wave mode (\(l = \lambda\)) the centre of the line is such an antinode.</dd>
-<dt>How do you know the resonator is in its ground state?</dt>
-<dd>\(h\nu_r/k_B\) ≈ 0.29 K while the sample is below 100 mK, giving \(\bar n\) ≈ 0.06. The vacuum Rabi spectrum of Fig. 4b fits 0.06 and excludes 0.5.</dd>
-</dl>
-</div>
+
 </div>
 </article>
 <!-- 3.4 -->
 <article class="block" id="s3-4">
 <h3><span class="sub-num">3.4</span>Coupling the two: Jaynes–Cummings</h3>
-
 <p class="muted">How the resonator voltage becomes the coupling g, and why the rotating-wave approximation holds (D4).</p><button aria-controls="s3-4-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s3-4-more">
 <div class="deriv" id="d4">
@@ -286,22 +210,12 @@
         \[\hat H_{\rm JC} = \hbar\omega_r\,\hat a^\dagger\hat a + \tfrac12\hbar\omega_a\,\sigma_z + \hbar g\left(\hat a^\dagger\sigma^- + \hat a\,\sigma^+\right)\]
         <p class="meaning">Meaning: the qubit and the resonator trade single quanta at rate \(g\), set by the vacuum voltage times the fraction of the island’s capacitance that faces the resonator.</p>
 </div>
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>Why is the rotating-wave approximation valid?</dt>
-<dd>The dropped terms oscillate at \(\omega_r + \omega_a\) ≈ 2π × 12 GHz, about a thousand times faster than the coupling, since \(g/\omega_r\) ≈ 10⁻³. They average to zero on the timescale of the exchange, while the kept terms are resonant.</dd>
-<dt>What sets the size of \(g\)?</dt>
-<dd>\(\hbar g = eV_{\rm rms}C_g/C_\Sigma\): the resonator’s vacuum voltage of about 1 µV times the capacitance fraction, ≈ 0.024 here (derived). A small mode volume makes \(V_{\rm rms}\) large, which is the point of the thin coplanar line.</dd>
-</dl>
-</div>
+
 </div>
 </article>
 <!-- 3.5 -->
 <article class="block" id="s3-5">
 <h3><span class="sub-num">3.5</span>The Jaynes–Cummings spectrum</h3>
-
-
 <div class="widget" data-widget="w5" id="w5"></div><button aria-controls="s3-5-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="s3-5-more">
 <div class="deriv" id="d5">
@@ -321,7 +235,6 @@
 </ol>
 <p class="meaning">Meaning: on resonance a single photon and the qubit lose their separate identities and form two entangled states, seen as two lines \(2g\) apart.</p>
 </div>
-
 <div class="deriv" id="d6">
 <h4>D6 · Dispersive regime and readout</h4>
 <ol>
@@ -338,53 +251,10 @@
 <p class="meaning">Meaning: far from resonance the qubit cannot absorb the photon but still pulls the cavity frequency by \(\pm g^2/\Delta\), so the transmitted phase reports the qubit state without flipping it.</p>
 </div>
 
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>What are the two peaks, physically?</dt>
-<dd>They are the two entangled states \(|\pm\rangle = (|0,{\uparrow}\rangle \pm |1,{\downarrow}\rangle)/\sqrt2\), half photon and half qubit. Their energies differ by \(2\hbar g\), so the transmission shows two lines 11.6 MHz apart.</dd>
-<dt>Why does probing the cavity not destroy the qubit state?</dt>
-<dd>In the dispersive Hamiltonian the qubit enters only through \(\sigma_z\), which commutes with it, so measuring the cavity frequency does not flip the qubit (a quantum non-demolition measurement). This holds as long as the photon number stays well below \(n_{\rm crit}\).</dd>
-</dl>
-</div>
 </div>
 </article>
-<!-- 3.6 -->
-<article class="block" id="s3-6">
-<h3><span class="sub-num">3.6</span>Decay rates and the strong-coupling criterion</h3>
 
 
-
-<div class="widget" data-widget="w6" id="w6"></div>
-<div class="widget" data-widget="w9" id="w9"></div><button aria-controls="s3-6-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
-<div class="more" hidden="" id="s3-6-more">
-
-<div class="deriv" id="d7">
-<h4>D7 · Decay rates and the strong-coupling criterion</h4>
-<ol>
-<li><b>Photon loss.</b> Photons leave through the coupling capacitors at \(\kappa = \omega_r/Q\) (energy decay rate). For \(\kappa/2\pi\) = 0.8 MHz the lifetime is \(T_r = 1/\kappa\) ≈ 200 ns <span class="tag derived">derived</span> (the paper: exceeds 100 ns). Internal loss is negligible, \(Q_{\rm int}\) ~ 10⁶.</li>
-<li><b>Qubit decoherence.</b> Relaxation at \(\gamma_1\) empties the excited state; the coherence (off-diagonal element) then decays at \(\gamma_1/2\), plus pure dephasing \(\gamma_\varphi\): \(\gamma = \gamma_1/2 + \gamma_\varphi\).</li>
-<li><b>Single-excitation amplitudes.</b> At \(\Delta = 0\), in the frame rotating at \(\omega_r\), write the state as \(c_e|e,0\rangle + c_1|g,1\rangle\) and treat \(\gamma\) as an amplitude damping rate of the qubit and \(\kappa/2\) of the photon:
-            \[\dot c_e = -\gamma\,c_e - i g\,c_1, \qquad \dot c_1 = -\frac{\kappa}{2}\,c_1 - i g\,c_e\]
-            Trying \(c \propto e^{\lambda t}\) gives \((\lambda + \gamma)(\lambda + \kappa/2) + g^2 = 0\), so
-            \[\lambda = -\frac{\kappa/2 + \gamma}{2} \pm \sqrt{\left(\frac{\kappa/2 - \gamma}{2}\right)^2 - g^2}\]</li>
-<li><b>Two regimes.</b> For \(g &gt; |\kappa/2 - \gamma|/2\) the root is imaginary: the amplitudes oscillate at about \(g\), so the excitation swaps back and forth at about \(2g\), while decaying at \((\kappa/2 + \gamma)/2\). In the spectrum this is two lines \(2g\) apart, each of full width \(\kappa/2 + \gamma\); they are resolved when \(2g\) exceeds that width. The usual statement of strong coupling is \(g &gt; \kappa, \gamma\).</li>
-<li><b>Numbers</b> <span class="tag derived">derived</span>: \(g/\kappa\) ≈ 7.3, \(g/\gamma\) ≈ 8.3; splitting over linewidth ≈ 11.6/1.1 ≈ 10.5; vacuum Rabi period \(1/(2g/2\pi)\) ≈ 86 ns, shorter than both \(1/\kappa\) ≈ 200 ns and \(1/\gamma\) ≈ 230 ns.</li>
-</ol>
-<p class="meaning">Meaning: the qubit and the photon exchange their excitation several times before either one loses it, which is what “strong coupling” means.</p>
-</div>
-<div class="widget" data-widget="w7" id="w7"></div>
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>Why is \(\gamma\) defined as \(\gamma_1/2 + \gamma_\varphi\)?</dt>
-<dd>The line width measures how fast the qubit’s coherence decays. Relaxation at \(\gamma_1\) kills coherence at half that rate, and pure dephasing adds \(\gamma_\varphi\) on top.</dd>
-<dt>Where do the photons go?</dt>
-<dd>Out through the input and output capacitors, at \(\kappa\), into the measurement lines; that leakage is what is measured. Internal loss is negligible (\(Q_{\rm int}\) ~ 10⁶).</dd>
-</dl>
-</div>
-</div>
-</article>
 <!-- Sweet spot -->
 <article class="block callout" id="sweet-spot">
 <h3>Why we work at the sweet spot, \(n_g = 1\)</h3>
@@ -397,30 +267,18 @@
 </ul>
 <p>Reason 4 in one line: an electrometer measures the island’s charge, and at \(n_g = 1\) both qubit states carry the same average charge, while the cavity phase responds to the qubit frequency, which differs between them.</p>
 
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>Why not always sit at the sweet spot?</dt>
-<dd>You can and you do: to tune the qubit into resonance you move the flux, which changes \(E_J\), not \(n_g\). The paper does exactly that for Fig. 4b, keeping \(n_g = 1\) and setting \(E_J/h = \nu_r\).</dd>
-<dt>How much does it help?</dt>
-<dd>For the same gate-charge noise \(\delta n_g = 0.01\), the qubit frequency moves by about 3.6 MHz at the sweet spot but about 136 MHz at \(n_g = 0.75\). Compare the two histograms in W3.</dd>
-</dl>
-</div>
 </div>
 </article>
 </section>
 <!-- ================= 4 Results ================= -->
 <section aria-labelledby="h-s4" class="panel" id="s4">
 <div class="sec-head"><span aria-hidden="true" class="badge">4</span><h2 id="h-s4">Results</h2></div>
-
 <article class="block" id="fig-3">
 <h3>Fig. 3b, d Reading the qubit through the cavity</h3>
-
 <p class="muted">How the qubit is characterised through the cavity phase, and why the pattern repeats in charge and flux.</p><button aria-controls="fig-3-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="fig-3-more">
 <h4>What to look at</h4>
 <p>In (b) the phase is flat far from resonance and spikes, changing sign, where the qubit frequency crosses \(\nu_r\). In (d) the same information over the whole \((n_g, \Phi_b)\) plane traces closed loops where \(\nu_a = \nu_r\). The pattern repeats every 2 in \(n_g\), because the island changes by one Cooper pair (charge \(2e\)), and every 1 in \(\Phi_b\), one flux quantum \(\Phi_0\) through the SQUID loop. Fitting the positions of the loops gives \(E_{J,\max}\) and \(E_C\).</p>
-
 <h4>Numbers from this figure</h4>
 <ul>
 <li>\(E_{J,\max}/h\) = 8.0 ± 0.1 GHz, \(E_C/h\) = 5.2 ± 0.1 GHz <span class="tag paper">paper, fit</span></li>
@@ -429,13 +287,11 @@
 </div>
 </article>
 <article class="block" id="fig-4ab">
-<h3>Fig. 4a, b Vacuum Rabi splitting</h3>
-
-<p class="muted">Slide Δ: at Δ = 0 the cavity line splits into the two peaks of Fig. 4b; far detuned it is the single cavity line of Figs. 2b and 4a, pulled by −g²/Δ.</p><div class="widget" data-widget="w4" id="w4"></div><button aria-controls="fig-4ab-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
+<h3>Fig. 4 Vacuum Rabi splitting and avoided crossing</h3>
+<p class="muted">Slide n<sub>g</sub> through 1: left, the two lines of Fig. 4c repel instead of crossing; right, the transmission splits into the two peaks of Fig. 4b.</p><div class="widget" data-widget="w4" id="w4"></div><button aria-controls="fig-4ab-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
 <div class="more" hidden="" id="fig-4ab-more">
 <h4>What to look at</h4>
 <p>In (b) the single cavity line of (a) has become two peaks of nearly equal height, one for each entangled state \(|\pm\rangle\), each far narrower than their separation. Their width fixes \(\gamma\) once \(\kappa\) is known from (a). Adding thermal photons would lower these two peaks and add lines from higher doublets of the ladder; the paper’s fit with \(\bar n = 0.06\) matches the data and \(\bar n = 0.5\) does not.</p>
-
 <h4>Numbers from this figure</h4>
 <ul>
 <li>\(\kappa/2\pi\) = 0.8 MHz (a) <span class="tag paper">paper</span></li>
@@ -445,44 +301,14 @@
 <li>peak full width \(\kappa/2 + \gamma\) ≈ 1.1 MHz <span class="tag derived">derived</span></li>
 <li>\(\nu_r\) = 6.044 GHz and \(Q\) ≈ 10⁴ from Fig. 2b <span class="tag paper">paper</span>; \(\kappa/2\pi\) = 0.8 MHz gives \(Q = \nu_r/(\kappa/2\pi)\) ≈ 7,600 <span class="tag derived">derived</span>. Both are reported; neither is “fixed”.</li>
 </ul>
-</div>
+<h4>Fig. 4c: what to look at</h4><p>Follow the bright transmission lines from left to right. Away from \(n_g = 1\) one line stays near 6.044 GHz (cavity-like) while the qubit line sweeps through; near \(n_g = 1\) they never cross but swap character, with the smallest gap \(2g\) exactly at resonance. Uncoupled systems would cross along the dashed lines.</p></div>
 </article>
-<article class="block" id="fig-4c">
-<h3>Fig. 4c Avoided crossing</h3>
 
-<p class="muted">Slide n<sub>g</sub> through 1 and follow the two lines: they repel and never cross.</p><div class="widget" data-panel="4c" data-widget="w8" id="w8"></div><button aria-controls="fig-4c-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
-<div class="more" hidden="" id="fig-4c-more">
-<h4>What to look at</h4>
-<p>Follow the bright transmission lines from left to right. Away from \(n_g = 1\) one line stays near 6.044 GHz (cavity-like) while the qubit line sweeps through; near \(n_g = 1\) they never cross but swap character, with the smallest gap \(2g\) exactly at resonance. Uncoupled systems would cross along the dashed lines.</p>
-
-<h4>Numbers from this figure</h4>
-<ul>
-<li>minimum gap \(2g/2\pi\) ≈ 11.6 MHz at \(n_g = 1\) <span class="tag paper">paper</span></li>
-</ul>
-</div>
-</article>
 <div class="callout fix-note" id="s4-band">
 <h3>Clarification: how many line widths?</h3>
-<p style="margin:0">The two vacuum Rabi peaks are 11.6 MHz apart and each is ≈ \(\kappa/2 + \gamma\) ≈ 1.1 MHz wide (full width at half maximum), so they are <b>≈ 10 line widths apart</b>. This replaces the line-width figure printed in the poster’s results band; the derivation is in 3.5 (D5) and 3.6 (D7).</p>
+<p style="margin:0">The two vacuum Rabi peaks are 11.6 MHz apart and each is ≈ \(\kappa/2 + \gamma\) ≈ 1.1 MHz wide (full width at half maximum), so they are <b>≈ 10 line widths apart</b>. This replaces the line-width figure printed in the poster’s results band; the derivation is in 3.5 (D5).</p>
 </div>
-<article class="block" id="s4-qa">
-<h3>What professors ask about the results</h3>
 
-<p class="muted">Three questions to be ready for: strong coupling, classical analogues, and what limits the qubit.</p><button aria-controls="s4-qa-more" aria-expanded="false" class="more-btn" type="button"><span class="lbl">Learn more</span><span aria-hidden="true" class="chev"></span></button>
-<div class="more" hidden="" id="s4-qa-more">
-<div class="qa">
-<h4>What to say if asked</h4>
-<dl>
-<dt>How do you know it is strong coupling?</dt>
-<dd>The splitting \(2g/2\pi\) ≈ 11.6 MHz is resolved by a wide margin: each peak ≈ κ/2 + γ ≈ 1.1 MHz wide, ≈ 10 linewidths apart (full width at half maximum). Equivalently, \(g\) exceeds both \(\kappa\) and \(\gamma\) by a factor of 7–8.</dd>
-<dt>Couldn’t two classical coupled oscillators also split?</dt>
-<dd>Yes: a single-excitation splitting alone has a classical normal-mode analogue. The quantum evidence here is that the spectrum fits a thermal photon number of 0.06 and excludes 0.5; the decisive test, the \(\sqrt n\) ladder, came in 2008 (Fink et al.).</dd>
-<dt>What limits \(\gamma\)?</dt>
-<dd>Charge-noise dephasing of the Cooper pair box. The transmon later reduced it (timeline, 2007).</dd>
-</dl>
-</div>
-</div>
-</article>
 </section>
 </main>
 <footer class="refs">

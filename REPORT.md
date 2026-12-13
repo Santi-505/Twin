@@ -77,6 +77,11 @@ The single long page was split up because it repeated too much of the poster:
 - New W9 in 3.6: the Bloch sphere with relaxation and dephasing. The presets all have γ/2π = 0.7 MHz: the paper's assumed split, only relaxation, only dephasing. The precession at 10 MHz is illustrative.
 - Results: the W8 models for Figs. 2b, 3d and 4a,b are removed, and W4 (spectrum explorer) moved here from 3.5 next to Fig. 4a,b. 3.5 now shows W5 (dispersive readout) first. Fig. 4c is a plot with an n<sub>g</sub> slider and photon/qubit mix readouts, and no |t|² map.
 
+**Clean-up (13 December 2026):**
+- 3D chip: the camera can no longer be dragged or zoomed (views come from the buttons or by tapping a part), and the Physics tab is removed. It is lighter: render resolution capped at 1.25×, antialiasing only on low-DPI screens, a standing-wave mesh of 600 points instead of 1,600, and labels re-placed only when the view changes. Not measured: the in-app browser was in the background, so its frame rate was throttled.
+- Clarifications: the timeline (section 1), 3.6 (decay rates: W6, the Bloch sphere W9, D7 and the regime map W7) and every “What to say if asked” box are removed, together with the results Q&A block. Their widget files are deleted.
+- W4 is now one widget for Fig. 4: an n<sub>g</sub> slider drives a Fig. 4c-style avoided crossing (left) and the transmission (right, Fig. 4a, b axes). The separate Fig. 4c block is merged into it.
+
 Earlier sections of this report describe the first build; where they mention the poster map, figure crops or the collapsed poster text, those parts no longer exist.
 
 ## 4. Decisions (choices the spec left open)

@@ -6,6 +6,10 @@
     instead of a CDN; Google Fonts link removed (system fonts are used instead).
   - Embedded mode: inside the twin's iframe only the 3D stage and the view buttons show
     (no side panel, no display toggles). Opened on its own it has a "Start page" link back to the twin.
+  - 13 December 2026, for speed and simplicity: the camera can no longer be dragged or zoomed
+    (views are chosen with the buttons or by tapping a part), the Physics tab is removed,
+    the render resolution and the standing-wave mesh are lighter, and labels are only
+    re-placed when the camera moves.
     "Open full screen" on the twin opens the complete page.
   - Listens for {type: "twin:focus", target: "chip" | "capacitor" | "cpb"} from the twin
     (same origin only) and flies to that part.
@@ -42,7 +46,7 @@ h1{font:700 clamp(22px,2.4vw,32px)/1.05 "Inter Tight",Inter,system-ui,sans-serif
 .chip:focus-visible,.tog:focus-visible,.part:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip kbd{font:600 11px Inter,system-ui,sans-serif;opacity:.55}
-.stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 45% 35%,#26363a 0%,#121b1d 55%,#070b0c 100%);touch-action:none}
+.stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 45% 35%,#26363a 0%,#121b1d 55%,#070b0c 100%);touch-action:pan-y}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -141,7 +145,7 @@ aside{border-left:0;border-top:1px solid var(--line)}
 </header>
 <main class="stage" id="stage">
 <div class="labels" id="labels"></div>
-<div class="hud where"><b id="whereT">Whole chip</b><span id="whereS">Drag to orbit, scroll to zoom, double-click to dive in</span></div>
+<div class="hud where"><b id="whereT">Whole chip</b><span id="whereS">Pick a view above, or tap a part</span></div>
 <div class="hud scale"><div class="bar" id="bar"></div><span id="barT">1 mm</span><span id="exT"></span></div>
 <div class="tour" id="tour"></div>
 <div class="toggles" id="toggles"></div>
@@ -149,25 +153,9 @@ aside{border-left:0;border-top:1px solid var(--line)}
 <div class="nogl" id="nogl">This model needs WebGL, which this browser has turned off.</div>
 </main>
 <aside>
-<div class="tabs" role="tablist">
-<button class="tab" role="tab" id="tabParts" aria-selected="true">Parts</button>
-<button class="tab" role="tab" id="tabPhys" aria-selected="false">Physics</button>
-</div>
 <section class="pane" id="paneParts">
 <div class="card" id="card"></div>
 <div class="groups" id="groups"></div>
-</section>
-<section class="pane" id="panePhys" hidden>
-<p class="regime" id="regime"></p>
-<div class="presets" id="presets"></div>
-<div class="ctl"><label for="ng"><span>Gate charge n<sub>g</sub></span> <output id="ngO"></output></label><input type="range" id="ng" min="0" max="2" step="0.0005"></div>
-<div class="ctl"><label for="phi"><span>Flux bias Φ<sub>b</sub> = Φ/Φ<sub>0</sub></span> <output id="phiO"></output></label><input type="range" id="phi" min="-0.5" max="0.5" step="0.0001"></div>
-<div class="read" id="read"></div>
-<div class="fig"><canvas id="pT"></canvas></div>
-<p class="cap">Resonator transmission T² against probe frequency ν<sub>RF</sub> − ν<sub>r</sub> (MHz). Dashed: empty resonator. At Δ = 0 the line splits by 2g/2π = 11.6 MHz (Fig. 4b).</p>
-<div class="fig"><canvas id="pA"></canvas></div>
-<p class="cap">Qubit frequency ν<sub>a</sub> = √[(4E<sub>C</sub>(1 − n<sub>g</sub>))² + (E<sub>J,max</sub> cos πΦ<sub>b</sub>)²]/h against n<sub>g</sub>, with ν<sub>r</sub> dashed (Figs 2d, 3a).</p>
-<p class="note">Parameters from the paper: E<sub>C</sub>/h = 5.2 GHz, E<sub>J,max</sub>/h = 8.0 GHz, ν<sub>r</sub> = 6.044 GHz, g/2π = 5.8 MHz, κ/2π = 0.8 MHz, γ/2π = 0.7 MHz. Transmission is the weak-probe linear response of the Jaynes–Cummings model, a simplified version of the paper's calculation. The 3D probe tone dims as T² at ν<sub>r</sub> drops.</p>
 </section>
 </aside>
 </div>
@@ -282,8 +270,8 @@ try{const c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.get
 if(!ok||!window.THREE){$('nogl').style.display='grid';throw new Error('WebGL unavailable')}
 
 /* ---------- three setup ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,logarithmicDepthBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<1.5,alpha:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.66;
@@ -295,7 +283,9 @@ const camera=new THREE.PerspectiveCamera(35,1,0.01,1e6);
 camera.up.set(0,0,1);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=0.09;controls.screenSpacePanning=false;
-controls.minDistance=0.6;controls.maxDistance=45000;controls.maxPolarAngle=PI*0.78;controls.zoomSpeed=1.15;controls.rotateSpeed=0.7;
+controls.minDistance=0.6;controls.maxDistance=45000;controls.maxPolarAngle=PI*0.78;
+controls.enableRotate=false;controls.enableZoom=false;controls.enablePan=false;
+renderer.domElement.style.touchAction='pan-y';
 scene.add(new THREE.HemisphereLight(0xdfeeff,0x1a2224,0.15));
 const key=new THREE.DirectionalLight(0xfff6e8,1.0);key.position.set(-0.6,-1,1.4);scene.add(key);
 const rim=new THREE.DirectionalLight(0x9fc4ff,0.5);rim.position.set(1,1.2,0.6);scene.add(rim);
@@ -423,7 +413,7 @@ const cbig=[];for(let k=0;k<5;k++){const g=arrow(0xf2c14e);g.rotation.x=PI/2;g.s
 coil.visible=false;scene.add(addPick(coil,'coil'));coil.children.forEach(c=>addPick(c,'coil'));
 
 /* ---------- standing wave ribbon ---------- */
-const NR=1600;
+const NR=600;
 const rib=new THREE.BufferGeometry();
 const rp=new Float32Array(NR*2*3),rc=new Float32Array(NR*2*3),RXY=[];
 for(let i=0;i<NR;i++){const s=i/(NR-1)*lRes;RXY.push(Object.assign(pointAt(sL+s),{v:Math.cos(2*PI*s/lRes)}))}
@@ -515,8 +505,7 @@ function stopTour(){if(!tour)return;clearTimeout(tour);tour=null;$('v-tour').set
 function tourStep(i){const k=VIEW_KEYS[i%VIEW_KEYS.length];flyTo(k);$('tour').innerHTML=VIEWS[k].tour;$('tour').classList.add('on');tour=setTimeout(()=>tourStep(i+1),fly?fly.dur+5200:6000)}
 $('views').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='v-tour'){if(tour)stopTour();else{b.setAttribute('aria-pressed','true');tourStep(Math.max(0,VIEW_KEYS.indexOf(curView)))}return}stopTour();flyTo(b.dataset.v)});
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;const i=VIEW_KEYS.findIndex(k=>VIEWS[k].k===e.key);if(i>=0){stopTour();flyTo(VIEW_KEYS[i])}if(e.key==='Escape'){stopTour();select(null)}});
-function showPane(w){const p=w==='parts';$('tabParts').setAttribute('aria-selected',p);$('tabPhys').setAttribute('aria-selected',!p);$('paneParts').hidden=!p;$('panePhys').hidden=p;if(!p)drawPlots()}
-$('tabParts').onclick=()=>showPane('parts');$('tabPhys').onclick=()=>showPane('phys');
+function showPane(){}
 
 /* ---------- digital twin hook: fly to the part named under Fig. 1 (a, b, c) ---------- */
 const TWIN={chip:['substrate','chip'],capacitor:['cin','cap'],cpb:['island','qubit']};
@@ -535,57 +524,17 @@ const hits=ray.intersectObjects(pickables,false).filter(h=>h.object.userData.pic
 let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];stopTour();if(fly){fly=null;controls.enabled=true}});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=pick(e);select(h?h.object.userData.id:null);if(h)showPane('parts')});
-renderer.domElement.addEventListener('dblclick',e=>{const h=pick(e);if(!h)return;const r=sph();const nr=Math.max(1.2,r.r*0.22);
-const c0=controls.target.clone(),c1=h.point.clone();c1.z=0;const t0=performance.now(),r0=r.r;controls.enabled=false;
-fly={t0,dur:900,c0,c1,u1:1,Sl:1,path:s=>[s,r0*Math.pow(nr/r0,s)],az0:r.az,daz:0,el0:r.el,el1:r.el}});
 const tip=$('tip');
 renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons){tip.style.opacity=0;return}const h=pick(e);if(h){const p=PARTS[h.object.userData.id];const r=stage.getBoundingClientRect();tip.innerHTML=fmt(p.n);tip.style.transform=`translate(${e.clientX-r.left+14}px,${e.clientY-r.top+12}px)`;tip.style.opacity=1;renderer.domElement.style.cursor='pointer'}else{tip.style.opacity=0;renderer.domElement.style.cursor=''}});
 renderer.domElement.addEventListener('pointerleave',()=>tip.style.opacity=0);
 controls.addEventListener('start',()=>{if(!fly)stopTour()});
 
-/* ---------- physics ---------- */
+/* ---------- physics used by the scene (qubit on resonance) ---------- */
 const nuA=(ng,phi)=>Math.sqrt((4*EC*(1-ng))**2+(EJM*Math.cos(PI*phi))**2);
-function T2(x,da){// x, da in MHz relative to nu_r
-const ar=GAM,ai=-(x-da);const m=ar*ar+ai*ai;const gr=G*G*ar/m,gi=-G*G*ai/m;
-const dr=KAP/2+gr,di=-x+gi;return (KAP/2)**2/(dr*dr+di*di)}
-const PRE=[['Resonant, Δ = 0',1,PHI_RES],['Dispersive, Δ/2π = +60 MHz',1,Math.acos((NUR+0.06)/EJM)/PI],['Gate-detuned, n_g = 1.05',1.05,PHI_RES],['Far detuned, Φ_b = 0',1,0]];
-$('presets').innerHTML=PRE.map((p,i)=>`<button class="chip" data-i="${i}"><span>${fmt(p[0])}</span></button>`).join('');
-$('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRE[b.dataset.i];S.ng=p[1];S.phi=p[2];syncPhys()});
-$('ng').oninput=e=>{S.ng=+e.target.value;syncPhys()};$('phi').oninput=e=>{S.phi=+e.target.value;syncPhys()};
-const fmtF=gh=>Math.abs(gh)<1?(gh*1000).toFixed(1)+' MHz':gh.toFixed(3)+' GHz';
-let resW=0,TxR=1;
-function syncPhys(){
-$('ng').value=S.ng;$('phi').value=S.phi;$('ngO').textContent=S.ng.toFixed(3);$('phiO').textContent=S.phi.toFixed(4);
-const na=nuA(S.ng,S.phi),d=na-NUR,dM=d*1000;
-TxR=T2(0,dM);resW=1/(1+(dM/G)**2);
-const chi=G*G/dM,ph=Math.atan(2*G*G/(KAP*dM))/D2R;
-$('regime').textContent=Math.abs(dM)<3*G?'Resonant: vacuum Rabi splitting, qubit and photon share one excitation':Math.abs(dM)<20*G?'Near resonance: dressed states, partial mixing':'Dispersive: the qubit only shifts the cavity line by ±g²/Δ';
-$('read').innerHTML=[['ν_a',na.toFixed(3)+' GHz'],['Δ/2π',fmtF(d)],['Shift g²/Δ',Math.abs(dM)<3*G?'n/a':(chi>=0?'+':'')+chi.toFixed(Math.abs(chi)<0.1?3:2)+' MHz'],['Phase φ at ν_r',Math.abs(dM)<3*G?'n/a':ph.toFixed(1)+'°'],['E_J/h',(EJM*Math.cos(PI*S.phi)).toFixed(2)+' GHz'],['T² at ν_r',(TxR*100).toFixed(TxR<0.1?1:0)+' %']].map(r=>`<div><span>${fmt(r[0])}</span><b>${r[1]}</b></div>`).join('');
-drawPlots();
-}
-function cs(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888'}
-function prep(c){const r=c.getBoundingClientRect();const dpr=Math.min(devicePixelRatio,2);c.width=Math.max(1,r.width*dpr);c.height=Math.max(1,r.height*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return[x,r.width,r.height]}
-function axes(x,W,Hh,L,B,xt,yt,ink,mute,line){x.strokeStyle=line;x.lineWidth=1;x.fillStyle=mute;x.font='12px Inter,system-ui,sans-serif';
-xt.forEach(([v,px])=>{x.beginPath();x.moveTo(px,8);x.lineTo(px,Hh-B);x.stroke();x.textAlign='center';x.fillText(v,px,Hh-B+15)});
-yt.forEach(([v,py])=>{x.beginPath();x.moveTo(L,py);x.lineTo(W-8,py);x.stroke();x.textAlign='right';x.fillText(v,L-5,py+4)})}
-function drawPlots(){
-if($('panePhys').hidden)return;
-const ink=getComputedStyle(document.body).color,mute=cs('--mute'),line=cs('--line'),red=cs('--red'),blue=cs('--blue');
-{const [x,W,Hh]=prep($('pT'));const L=34,B=22;const X=m=>L+(m+15)/30*(W-L-8),Y=v=>8+(1-v)*(Hh-B-8);
-axes(x,W,Hh,L,B,[-15,-10,-5,0,5,10,15].filter((v,i)=>W>300||i%2===0).map(v=>[v,X(v)]),[[0,Y(0)],[0.5,Y(0.5)],[1,Y(1)]],ink,mute,line);
-const dM=(nuA(S.ng,S.phi)-NUR)*1000;
-x.setLineDash([4,4]);x.strokeStyle=mute;x.lineWidth=1.5;x.beginPath();for(let i=0;i<=400;i++){const m=-15+30*i/400;const v=(KAP/2)**2/((KAP/2)**2+m*m);i?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v))}x.stroke();x.setLineDash([]);
-x.strokeStyle=blue;x.lineWidth=2.2;x.beginPath();let mx=0;for(let i=0;i<=900;i++){const m=-15+30*i/900;const v=T2(m,dM);mx=Math.max(mx,v);i?x.lineTo(X(m),Y(Math.min(v,1))):x.moveTo(X(m),Y(Math.min(v,1)))}x.stroke();
-x.fillStyle=ink;x.textAlign='left';x.font='600 12px Inter,system-ui,sans-serif';x.fillText('T²',L+6,20);}
-{const [x,W,Hh]=prep($('pA'));const L=34,B=22,ym=14;const X=n=>L+n/2*(W-L-8),Y=v=>8+(1-v/ym)*(Hh-B-8);
-axes(x,W,Hh,L,B,[0,0.5,1,1.5,2].map(v=>[v,X(v)]),[0,4,8,12].map(v=>[v,Y(v)]),ink,mute,line);
-x.setLineDash([5,4]);x.strokeStyle=red;x.lineWidth=1.5;x.beginPath();x.moveTo(L,Y(NUR));x.lineTo(W-8,Y(NUR));x.stroke();x.setLineDash([]);
-x.fillStyle=red;x.font='12px Inter,system-ui,sans-serif';x.textAlign='right';x.fillText('νᵣ = 6.044',W-10,Y(NUR)-5);
-x.save();x.beginPath();x.rect(L,8,W-L-8,Hh-B-8);x.clip();x.strokeStyle=blue;x.lineWidth=2.2;x.beginPath();for(let i=0;i<=400;i++){const n=2*i/400;const v=nuA(n,S.phi);i?x.lineTo(X(n),Y(v)):x.moveTo(X(n),Y(v))}x.stroke();x.restore();
-const v=nuA(S.ng,S.phi);if(v<ym){x.fillStyle=ink;x.beginPath();x.arc(X(S.ng),Y(v),5,0,2*PI);x.fill()}
-x.fillStyle=ink;x.textAlign='left';x.font='600 12px Inter,system-ui,sans-serif';x.fillText('ν_a (GHz)',L+6,20);x.textAlign='center';x.font='12px Inter,system-ui,sans-serif';x.fillStyle=mute;x.fillText('',W-20,Hh-B+15);}
-}
-const ro=new ResizeObserver(()=>{resize();drawPlots()});ro.observe(stage);ro.observe($('panePhys'));
+function T2(x,da){const ar=GAM,ai=-(x-da);const m=ar*ar+ai*ai;const gr=G*G*ar/m,gi=-G*G*ai/m;const dr=KAP/2+gr,di=-x+gi;return (KAP/2)**2/(dr*dr+di*di)}
+const dM0=(nuA(S.ng,S.phi)-NUR)*1000;
+const TxR=T2(0,dM0),resW=1/(1+(dM0/G)**2);
+const ro=new ResizeObserver(()=>{resize();camKey=''});ro.observe(stage);
 
 /* ---------- frame ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();LBE.forEach(l=>{l.w=l.e.offsetWidth;l.h=l.e.offsetHeight})}
@@ -593,6 +542,7 @@ let ex=1;
 function nice(v){const p=10**Math.floor(Math.log10(v));const m=v/p;return(m>=5?5:m>=2?2:1)*p}
 function lenTxt(u){return u>=1000?(u/1000)+' mm':u>=1?u+' µm':Math.round(u*1000)+' nm'}
 const pv=new THREE.Vector3();
+let camKey='';
 function frame(now){
 requestAnimationFrame(frame);
 stepFly(now);controls.update();
@@ -627,20 +577,23 @@ coil.visible=S.flux&&d>700;cbig.forEach(g=>g.scale.y=1400*(Math.abs(fl)<0.01?0.0
 const pr=S.probe&&d>300;
 SPR.forEach(sp=>{sp.visible=pr;if(!pr)return;const t=((now*0.00018+sp.userData.ph)%1);const x=sp.userData.out?XC+t*(5000-XC):-5000+t*(5000-XC);sp.position.set(x,0,zt+0.004*d);const sz=0.02*d;sp.scale.set(sz,sz,1);sp.material.opacity=(sp.userData.out?TxR:1)*Math.sin(PI*t)})
 renderer.render(scene,camera);
-/* labels */
+/* labels (only when the view changed) */
+const key=camera.position.toArray().map(v=>v.toPrecision(5)).join()+controls.target.toArray().map(v=>v.toPrecision(5)).join()+S.sel+S.labels+ex.toFixed(1);
+if(key!==camKey){camKey=key;
 const placed=[],W=stage.clientWidth,Hh=stage.clientHeight,hw=document.querySelector('.where'),hudR=hw.offsetWidth+16,hudB=hw.offsetHeight+16;
 const cand=LBE.filter(l=>S.labels&&d>=l.dmin&&d<l.dmax).sort((a,b)=>(b.id===S.sel)-(a.id===S.sel)||b.pr-a.pr);
 LBE.forEach(l=>l._on=false);
 for(const l of cand){pv.copy(l.p);pv.z=zt;pv.project(camera);if(pv.z>1||pv.z<-1)continue;const x=(pv.x+1)/2*W-7,y=(1-pv.y)/2*Hh-l.h/2;if(x<4||y<4||x+l.w>W-4||y+l.h>Hh-4||(x<hudR&&y<hudB))continue;
 if(placed.some(p=>x<p[0]+p[2]+6&&x+l.w+6>p[0]&&y<p[1]+p[3]+4&&y+l.h+4>p[1]))continue;placed.push([x,y,l.w,l.h]);l._on=true;l.e.style.transform=`translate(${x}px,${y}px)`}
 LBE.forEach(l=>{l.e.style.opacity=l._on?1:0;l.e.style.pointerEvents=l._on?'auto':'none'});
+}
 /* hud */
-const wpp=2*d*Math.tan(camera.fov*D2R/2)/Hh;const u=nice(wpp*120);$('bar').style.width=(u/wpp)+'px';$('barT').textContent=lenTxt(u);
+const wpp=2*d*Math.tan(camera.fov*D2R/2)/stage.clientHeight;const u=nice(wpp*120);$('bar').style.width=(u/wpp)+'px';$('barT').textContent=lenTxt(u);
 $('exT').textContent=ex>1.05?'Heights ×'+Math.round(ex)+' for visibility':'Heights true to scale';
 }
 
 /* ---------- boot ---------- */
-resize();card(null);syncPhys();document.fonts&&document.fonts.ready.then(resize);
+resize();card(null);document.fonts&&document.fonts.ready.then(resize);
 camera.position.set(0,-60000,40000);controls.target.set(0,0,0);controls.update();
 flyTo('chip');
 requestAnimationFrame(frame);

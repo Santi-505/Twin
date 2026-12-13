@@ -2,8 +2,7 @@
 // lazy widget initialisation and the 3D-model slot.
 
 const WIDGETS = {
-  w1: 'w1-timeline.js', w2: 'w2-transmon.js', w3: 'w3-sweetspot.js', w4: 'w4-spectrum.js',
-  w5: 'w5-dispersive.js', w6: 'w6-decoherence.js', w7: 'w7-regime.js', w8: 'w8-results.js', w9: 'w9-bloch.js',
+  w2: 'w2-transmon.js', w3: 'w3-sweetspot.js', w4: 'w4-spectrum.js', w5: 'w5-dispersive.js',
   schem: 'schematic.js',
 };
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
