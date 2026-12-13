@@ -19,7 +19,7 @@ export function mount(root) {
   const L = [P.path('l-qubit'), P.path('l-qubit'), P.path('l-muted')];
   const ratio = slider(root, { label: 'E<sub>J</sub>/E<sub>C</sub> (log scale)', min: 0.3, max: 50, value: RES, log: true, fmt: (v) => v.toFixed(v < 10 ? 2 : 1), list: [RES, PAPER_MAX, 50] });
   const NOTES = [
-    `<b>Qubit on resonance</b> (E<sub>J</sub>/h = ν<sub>r</sub> = 6.044 GHz, E<sub>J</sub>/E<sub>C</sub> ≈ ${RES.toFixed(2)}): the setting of Fig. 4b. The first transition is 6.0 GHz and the next 38.9 GHz, the numbers in 2.1.`,
+    `<b>Qubit on resonance</b> (E<sub>J</sub>/h = ν<sub>r</sub> = 6.044 GHz, E<sub>J</sub>/E<sub>C</sub> ≈ ${RES.toFixed(2)}): the setting of Fig. 4b. The first transition is 6.0 GHz and the next 38.9 GHz.`,
     `<b>Largest E<sub>J</sub> of this chip</b> (E<sub>J,max</sub>/h = 8.0 GHz, E<sub>J</sub>/E<sub>C</sub> ≈ ${PAPER_MAX.toFixed(1)}): the flux bias Φ<sub>b</sub> = 0. The levels still bend strongly with n<sub>g</sub>.`,
     '<b>Much larger E<sub>J</sub>/E<sub>C</sub></b> (50): the levels go flat, so gate-charge noise no longer moves the qubit frequency. This is the transmon (Koch et al., 2007), not this paper’s device.',
   ];

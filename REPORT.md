@@ -154,3 +154,7 @@ Then go to Settings → Pages → *Deploy from a branch* → `main` / `(root)`. 
 QR code: done (`assets/qr.svg`, `assets/qr.png`). To regenerate, open `http://localhost:8000/tools/make-qr.html`.
 
 3D model: already in `twin/3d/`. To update it, see “The 3D model” in `README.md`.
+
+## Removal of 2.1 (13 December 2026)
+
+- Section 2.1 "Why solid state? Anharmonicity" was deleted at the presenters' request: they judged its claim not true. Section 2 now holds only the schematic toggle. The W2 preset note no longer points to 2.1, and the deep-link list in README.md now matches the ids on the page.

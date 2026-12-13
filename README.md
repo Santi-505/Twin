@@ -45,9 +45,9 @@ vendor/               KaTeX 0.19.1, qrcode-generator 2.0.4
 
 ## Deep links
 
-On `clarifications.html` every section and subsection has an id: `#s1`, `#s2`, `#s2-1`, `#s3`,
-`#s3-1` … `#s3-6`, `#sweet-spot`, `#s4`, `#fig-2b`, `#fig-3`, `#fig-4ab`, `#fig-4c`, `#s4-band`,
-`#s4-qa`, the widgets `#w1` … `#w8` and the derivations `#d1` … `#d7`. Opening a URL with a hash
+On `clarifications.html` every section and subsection has an id: `#s2`, `#s2-main`, `#s3`,
+`#s3-1` … `#s3-5`, `#sweet-spot`, `#s4`, `#fig-3`, `#fig-4ab`, `#s4-band`, the widgets `#w2`,
+`#w3`, `#w3-noise`, `#w4`, `#w5` and the derivations `#d1` … `#d6`. Opening a URL with a hash
 scrolls there; a target inside “Learn more” (such as `#d5`) also opens it. Old links of the form
 `…/Twin/#s3-5` on the start page redirect to `clarifications.html#s3-5`.
 
